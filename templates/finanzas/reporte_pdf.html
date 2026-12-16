@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 12px; }
+        h2 { text-align: center; margin-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h2>TransJuliaca - Reporte de Ingresos</h2>
+    <p style="text-align:center;">Periodo: {{ fecha_inicio }} al {{ fecha_fin }}</p>
+    <p><strong>Total Pasajes:</strong> S/ {{ total_pasajes|floatformat:2 }} | <strong>Total Encomiendas:</strong> S/ {{ total_encomiendas|floatformat:2 }} | <strong>Total General:</strong> S/ {{ total_general|floatformat:2 }}</p>
+    <table>
+        <thead>
+            <tr><th>Tipo</th><th>Fecha</th><th>Detalle</th><th>Cliente</th><th>Monto</th></tr>
+        </thead>
+        <tbody>
+            {% for p in pasajes %}
+            <tr><td>Pasaje</td><td>{{ p.fecha_emision|date:"d/m/Y H:i" }}</td><td>{{ p.salida.ruta }}</td><td>{{ p.pasajero_nombre }}</td><td>S/ {{ p.precio|floatformat:2 }}</td></tr>
+            {% endfor %}
+            {% for e in encomiendas %}
+            <tr><td>Encomienda</td><td>{{ e.fecha_registro|date:"d/m/Y H:i" }}</td><td>{{ e.codigo_guia }} ({{ e.ruta }})</td><td>{{ e.remitente_nombre }}</td><td>S/ {{ e.monto|floatformat:2 }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Entorno virtual y caché de Python
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Base de datos local (se recrea con migrate + seed.py)
+db.sqlite3
+
+# Configuración local de editores y sistema
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Opcional: ignora documentos sueltos en la raíz si no quieres subirlos
+*.pdf
+*.docx

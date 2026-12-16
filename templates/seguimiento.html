@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Seguimiento de Encomiendas{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="mb-3">Consulta de Seguimiento de Encomiendas</h4>
+                <form method="get" class="input-group mb-4">
+                    <input type="text" name="codigo" class="form-control" placeholder="Ej: ENC-2026-0001" value="{{ codigo }}" required>
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                </form>
+
+                {% if buscado %}
+                    {% if encomienda %}
+                        <div class="border rounded p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">Guía: {{ encomienda.codigo_guia }}</h5>
+                                <span class="badge bg-success fs-6">{{ encomienda.get_estado_display }}</span>
+                            </div>
+                            <p class="mb-1"><strong>Ruta:</strong> {{ encomienda.ruta }}</p>
+                            <p class="mb-1"><strong>Remitente:</strong> {{ encomienda.remitente_nombre }}</p>
+                            <p class="mb-1"><strong>Destinatario:</strong> {{ encomienda.destinatario_nombre }}</p>
+                            <p class="mb-1"><strong>Descripción:</strong> {{ encomienda.descripcion }} ({{ encomienda.peso_kg }} kg)</p>
+                            <p class="mb-0 text-muted small">Última actualización: {{ encomienda.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mb-0">No se encontró ninguna encomienda con el código <strong>{{ codigo }}</strong>.</div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Panel de Inicio - TransJuliaca{% endblock %}
+{% block content %}
+<h3 class="mb-4">Panel de Control</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-primary shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Pasajes Vendidos (Hoy)</h6>
+                <h2 class="mb-0">{{ total_pasajes_hoy }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-success shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Ingresos Pasajes (Hoy)</h6>
+                <h2 class="mb-0">S/ {{ ingresos_pasajes_hoy|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-warning shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Encomiendas Activas</h6>
+                <h2 class="mb-0">{{ encomiendas_activas }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-info shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Ingresos Encomiendas (Hoy)</h6>
+                <h2 class="mb-0">S/ {{ ingresos_encomiendas_hoy|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Próximas Salidas Programadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ruta</th>
+                            <th>Fecha y Hora</th>
+                            <th>Bus</th>
+                            <th>Conductor</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in proximas_salidas %}
+                        <tr>
+                            <td>{{ s.ruta }}</td>
+                            <td>{{ s.fecha_hora_salida|date:"d/m/Y H:i" }}</td>
+                            <td>{{ s.bus.placa }}</td>
+                            <td>{{ s.conductor.nombres }}</td>
+                            <td><span class="badge bg-primary">{{ s.get_estado_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted">No hay salidas programadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Alertas del Sistema</div>
+            <ul class="list-group list-group-flush">
+                {% for a in alertas %}
+                <li class="list-group-item">
+                    <span class="badge bg-{{ a.nivel|lower }}">{{ a.get_nivel_display }}</span>
+                    <div class="small mt-1">{{ a.mensaje }}</div>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted small">Sin alertas pendientes.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
