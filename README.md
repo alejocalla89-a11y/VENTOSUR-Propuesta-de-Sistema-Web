@@ -9,17 +9,21 @@ Prototipo web desarrollado en Django y SQLite para la gestión integrada de vent
    git clone https://github.com/DelmerRe/transporte-juliaca-django
    cd transporte-juliaca-django
 2. Crear y activar entorno virtual
+    ```bash
     python -m venv venv
     venv\Scripts\activate
 3. instalar dependencias
+    ```bash
     pip install -r requirements.txt
 4. Crear la base de datos y cargar datos ficticios 
+    ```bash
     python manage.py migrate
     python seed.py
 5. Iniciar el servidor
+    ```bash
     python manage.py runserver
 
-Usuarios de prueba con la misma contraseña(123456):
+6. Usuarios de prueba con la misma contraseña(123456):
 -admin
 -jefe_juliaca
 -boletero1
