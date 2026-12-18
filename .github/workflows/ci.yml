@@ -168,13 +168,15 @@ jobs:
     needs: [lint, test, security, docker-build]
     if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
     environment: staging
+    env:
+      STAGING_HOST: ${{ secrets.STAGING_HOST }}
     steps:
       - name: Omitir despliegue si no hay servidor configurado
-        if: ${{ secrets.STAGING_HOST == '' }}
+        if: env.STAGING_HOST == ''
         run: echo "Despliegue a staging omitido (configura STAGING_HOST para activarlo)."
 
       - name: Deploy to Staging Server
-        if: ${{ secrets.STAGING_HOST != '' }}
+        if: env.STAGING_HOST != ''
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.STAGING_HOST }}
@@ -185,7 +187,7 @@ jobs:
             ENV_FILE=.env.staging bash scripts/deploy.sh --pull
 
       - name: Health Check Staging
-        if: ${{ secrets.STAGING_HOST != '' }}
+        if: env.STAGING_HOST != ''
         run: |
           sleep 20
           curl -fsS "${{ secrets.STAGING_URL }}/health/"
@@ -199,13 +201,15 @@ jobs:
     needs: [lint, test, security, docker-build]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     environment: production
+    env:
+      PROD_HOST: ${{ secrets.PROD_HOST }}
     steps:
       - name: Omitir despliegue si no hay servidor configurado
-        if: ${{ secrets.PROD_HOST == '' }}
+        if: env.PROD_HOST == ''
         run: echo "Despliegue a producción omitido (configura PROD_HOST para activarlo)."
 
       - name: Deploy to Production Server
-        if: ${{ secrets.PROD_HOST != '' }}
+        if: env.PROD_HOST != ''
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.PROD_HOST }}
@@ -216,7 +220,7 @@ jobs:
             bash scripts/deploy.sh --pull
 
       - name: Health Check Production
-        if: ${{ secrets.PROD_HOST != '' }}
+        if: env.PROD_HOST != ''
         run: |
           sleep 20
           curl -fsS "${{ secrets.PROD_URL }}/health/"
