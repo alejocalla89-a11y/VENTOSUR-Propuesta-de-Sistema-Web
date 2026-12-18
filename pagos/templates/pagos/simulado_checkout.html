@@ -1,0 +1,158 @@
+{% extends 'base_public.html' %}
+{% block title %}Pago simulado {{ pago.referencia }} - VentoSur{% endblock %}
+
+{% block content %}
+<div class="pub-page-head d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="pub-breadcrumb"><i class="bi bi-shield-lock"></i> Pago en línea &middot; Entorno de pruebas</span>
+        <h3>Pasarela de pago simulada</h3>
+        <p>{{ pasaje.salida.ruta }} &middot; {{ pasaje.salida.fecha_hora_salida|date:"l d \d\e F \d\e Y, H:i" }}</p>
+    </div>
+    <a href="{% url 'venta_online:detalle_reserva' pasaje.codigo %}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-arrow-left"></i> Volver a mi reserva
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="pub-status-banner is-warning">
+            <span class="pub-status-icon"><i class="bi bi-cone-striped"></i></span>
+            <div>
+                <strong class="d-block">Pasarela simulada (solo pruebas).</strong>
+                No se realizará ningún cargo real. En producción se utiliza Mercado Pago.
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card shadow-sm pub-summary-card pub-summary-sticky">
+                    <div class="pub-summary-route">
+                        <span class="pub-summary-kicker">Total a pagar</span>
+                        <h5 class="fs-2 mb-0">S/ {{ pago.monto|floatformat:2 }}</h5>
+                        <p>{{ pasaje.salida.ruta.origen.ciudad }} → {{ pasaje.salida.ruta.destino.ciudad }}</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                            <span class="asiento-resumen">{{ pasaje.asiento.numero }}</span>
+                            <div>
+                                <div class="fw-bold fs-6">Asiento N° {{ pasaje.asiento.numero }}</div>
+                                <small class="text-muted">{{ pasaje.salida.bus.modelo }} ({{ pasaje.salida.bus.placa }})</small>
+                            </div>
+                        </div>
+                        <ul class="pub-detail-list">
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-ticket-perforated"></i></span>
+                                <div>
+                                    <strong>Código de reserva</strong>
+                                    <span class="font-monospace fw-bold">{{ pasaje.codigo }}</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-person"></i></span>
+                                <div>
+                                    <strong>Pasajero</strong>
+                                    {{ pasaje.pasajero_nombre }}
+                                </div>
+                            </li>
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-person-vcard"></i></span>
+                                <div>
+                                    <strong>DNI</strong>
+                                    {{ dni_mask }}
+                                </div>
+                            </li>
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-calendar-event"></i></span>
+                                <div>
+                                    <strong>Salida</strong>
+                                    {{ pasaje.salida.fecha_hora_salida|date:"d/m/Y H:i" }}
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card shadow-sm pub-form-card">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="pub-form-section-title">
+                            <i class="bi bi-receipt"></i> Detalle de la operación
+                        </div>
+
+                        <div class="pub-tracking-grid mb-4">
+                            <div class="pub-checkout-box">
+                                <span>Referencia de pago</span>
+                                <strong class="font-monospace">{{ pago.referencia }}</strong>
+                            </div>
+                            <div class="pub-checkout-box">
+                                <span>Estado actual</span>
+                                <div class="mt-1">
+                                    <span class="badge bg-{{ pago.estado_badge }} px-3 py-2">{{ pago.get_estado_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if segundos_restantes %}
+                        <div class="pub-checkout-box d-flex align-items-center justify-content-between gap-3 mb-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-clock-history text-primary fs-5"></i>
+                                <div>
+                                    <span>Tiempo restante de la reserva</span>
+                                    <small class="text-muted">Completa el pago antes de que el asiento se libere.</small>
+                                </div>
+                            </div>
+                            <span class="badge bg-dark fs-6 px-3 py-2 font-monospace" id="contador-reserva" data-segundos="{{ segundos_restantes }}">--:--</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="pub-info-box small mb-4">
+                            <i class="bi bi-shield-check text-primary me-1"></i>
+                            El asiento se confirma automáticamente al aprobarse el pago. Si rechazas el pago,
+                            la reserva sigue vigente hasta su vencimiento para que puedas intentarlo de nuevo o pagar en taquilla.
+                        </div>
+
+                        <div class="pub-form-section-title">
+                            <i class="bi bi-credit-card"></i> Simular respuesta
+                        </div>
+
+                        <form method="post" class="d-grid gap-2">
+                            {% csrf_token %}
+                            <button type="submit" name="accion" value="aprobar" class="btn btn-success btn-lg py-3">
+                                <i class="bi bi-credit-card-2-front"></i> Pagar S/ {{ pago.monto|floatformat:2 }}
+                            </button>
+                            <button type="submit" name="accion" value="rechazar" class="btn btn-outline-danger py-2">
+                                <i class="bi bi-x-circle"></i> Simular pago rechazado
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if segundos_restantes %}
+<script>
+    (function () {
+        var el = document.getElementById('contador-reserva');
+        if (!el) return;
+        var restantes = parseInt(el.dataset.segundos || '0', 10);
+        function pintar() {
+            if (restantes <= 0) {
+                el.textContent = '00:00';
+                return;
+            }
+            var m = Math.floor(restantes / 60);
+            var s = restantes % 60;
+            el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            restantes -= 1;
+        }
+        pintar();
+        setInterval(pintar, 1000);
+    })();
+</script>
+{% endif %}
+{% endblock %}
