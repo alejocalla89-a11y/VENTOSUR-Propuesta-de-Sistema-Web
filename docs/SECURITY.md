@@ -102,7 +102,7 @@ configuración recomendada para producción y las tareas de mantenimiento.
   `RESERVADO`/`VENDIDO`): impide sobreventa a nivel de base de datos.
 - `UniqueConstraint` en `Ruta(origen, destino)`, `Asiento(bus, numero)`,
   `Encomienda.codigo_guia`, `CierreCaja(fecha, usuario, agencia)` y
-  `Pasaje.codigo` (código público `TJ-XXXXXXXX` generado con `secrets`, sin
+  `Pasaje.codigo` (código público `VS-XXXXXXXX` generado con `secrets`, sin
   caracteres ambiguos).
 - `PROTECT` en claves foráneas históricas y bajas lógicas (`activo=False`) para
   no destruir trazabilidad.

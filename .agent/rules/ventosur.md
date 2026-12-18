@@ -4,7 +4,7 @@ trigger: always_on
 
 # Convenciones del proyecto VentoSur (Django 4.2)
 
-- **Identidad y marca:** El nombre oficial del sistema es **VentoSur** (no usar `TransJuliaca`). El prefijo actual de reservas web es `TJ-XXXXXXXX` y el de encomiendas es `ENC-AAAA-NNNN`.
+- **Identidad y marca:** El nombre oficial del sistema es **VentoSur** (no usar `TransJuliaca`). El prefijo actual de reservas web es `VS-XXXXXXXX` y el de encomiendas es `ENC-AAAA-NNNN`.
 - **Separación estricta público vs. staff:**
   - `templates/base_public.html` es solo para compradores/clientes (`/online/`, `/seguimiento/`, `/online/pagos/`). **Nunca** mostrar `Panel interno`, menú de usuario staff ni enlaces a `/login/` en la barra pública (ni siquiera cuando el usuario tiene sesión de personal activa).
   - `templates/base_public.html` **no** debe contener etiquetas `<svg>` (las pruebas de reservas vencidas verifican `'<svg' not in html` cuando no hay QR).
@@ -22,6 +22,6 @@ trigger: always_on
   - Reutilizar las constantes y helpers de `usuarios/decorators.py` (`ROLES_GESTION`, `ROLES_PASAJES`, `ROLES_ENCOMIENDAS`, `ROLES_OPERATIVOS`, `tiene_rol`, `rol_requerido`) y en plantillas las banderas de `config/context_processors.py` (`PUEDE_PASAJES`, `PUEDE_ENCOMIENDAS`, `PUEDE_GESTION`, `ES_ADMIN`).
   - Mantener `views.py` enfocado en HTTP (validación de entrada, mensajes, redirecciones y render); colocar la lógica de negocio, cálculos y exportaciones en `<app>/services.py`.
 - **Entorno y verificación (Docker):**
-  - En Windows, Python/Django y las dependencias viven dentro del contenedor Docker (actualmente `transjuliaca_web_dev`, o `ventosur_web_dev` tras recrear con `docker/docker-compose.yml`).
+  - En Windows, Python/Django y las dependencias viven dentro del contenedor Docker `ventosur_web_dev` (definido en `docker/docker-compose.yml`).
   - Después de editar archivos en `static/`, ejecutar `python manage.py collectstatic --noinput --clear` dentro del contenedor.
   - Antes de hacer commit o push, ejecutar `ruff check` y `pytest` sobre los módulos modificados dentro del contenedor.

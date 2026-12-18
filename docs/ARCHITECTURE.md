@@ -67,9 +67,9 @@ middlewares de logging para acelerar la suite.
 | `pasajes` | Venta/reserva/anulación/postergación de pasajes, manifiesto y verificación/registro/reversión de abordaje; servicios de reserva web, códigos, enmascaramiento y abordaje | `Pasaje` |
 | `venta_online` | Venta online pública: landing, búsqueda de salidas, croquis, reserva con expiración, QR, boleto digital PDF y consulta | — (usa modelos de `flota`/`pasajes`) |
 | `pagos` | Pagos online: intentos de pago, proveedores (`simulado`/`mercadopago`/`ninguno`), checkout, webhook firmado, conciliación de retorno y confirmación idempotente | `Pago` |
-| `encomiendas` | Gestión y seguimiento de encomiendas | `Encomienda` |
-| `finanzas` | Cierre de caja, alertas y reportes | `CierreCaja`, `Alerta` |
-| `usuarios` | Usuario personalizado, roles, CRUD y perfil | `Usuario` |
+| `encomiendas` | Gestión y seguimiento de encomiendas; lógica de negocio en `services.py` | `Encomienda` |
+| `finanzas` | Cierre de caja, alertas, métricas y reportes Excel/PDF (`services.py`) | `CierreCaja`, `Alerta` |
+| `usuarios` | Usuario personalizado, roles, CRUD, perfil y constantes/helpers de permisos (`decorators.py`) | `Usuario` |
 | `auditoria` | Trazabilidad de accesos y operaciones de negocio; consulta y CSV solo ADMIN | `AuditLog` |
 
 ### `config` (infraestructura transversal)
@@ -103,8 +103,16 @@ middlewares de logging para acelerar la suite.
   `errors.log`, `security.log`); en producción formato JSON
   (`python-json-logger`), listo para ELK/Loki. En `testing` se silencia.
 - **Context processor** `config.context_processors.app_info`: expone
-  `APP_VERSION`, `APP_ENVIRONMENT`, rol, datos de agencia, `PAGOS_ONLINE_DISPONIBLES`
-  y `PAGOS_PROVIDER` al footer y a las plantillas.
+  `APP_VERSION`, `APP_ENVIRONMENT`, rol, datos de agencia, banderas de permisos
+  (`PUEDE_PASAJES`, `PUEDE_ENCOMIENDAS`, `PUEDE_GESTION`, `ES_ADMIN`),
+  `PAGOS_ONLINE_DISPONIBLES` y `PAGOS_PROVIDER` a las plantillas.
+- **Plantillas y CSS modular:** las plantillas globales viven en `templates/`
+  (`base.html`, `base_public.html`, `login.html`, `dashboard.html`,
+  `seguimiento.html`, `errors/`) y las de cada módulo en
+  `<app>/templates/<app>/`. Los estilos en `static/css/` se dividen en
+  `base.css` (compartido/panel interno), `public.css` (identidad del sitio
+  público), `public-animations.css` (animaciones y microinteracciones) y
+  `login.css` (pantalla de acceso de personal).
 
 ---
 
@@ -129,7 +137,7 @@ Bus 1──N Asiento                 Ruta 1──N Salida N──1 Bus
               Pasaje N──1 Asiento                        Encomienda N──1 Ruta
               Pasaje N──1 Usuario (vendedor; nulo en ventas web)             Encomienda N──1 Usuario (encargado)
               Pasaje 1──1 Pasaje (pasaje_anterior, postergación)
-              Pasaje.codigo (único, solo reservas web: TJ-XXXXXXXX)
+              Pasaje.codigo (único, solo reservas web: VS-XXXXXXXX)
               Pasaje.fecha_abordaje + Pasaje.abordado_por ──▶ Usuario (PROTECT)
               Pasaje 1──N Pago (PROTECT; un solo APROBADO por pasaje)
 
@@ -160,7 +168,7 @@ AuditLog (append-only)
 | `Pasaje` | **No sobreventa**: solo un pasaje activo (`RESERVADO`/`VENDIDO`) por `(salida, asiento)` | `UniqueConstraint` parcial con `condition=Q(estado__in=[...])` en BD |
 | `Pasaje` | Reserva asigna `fecha_limite_reserva = now + RESERVA_PASAJE_MINUTOS` (30 por defecto) | `Pasaje.save()` |
 | `Pasaje` | Canales `TAQUILLA` (por defecto) y `WEB`; `vendedor` es nulo en ventas web | choices + `vendedor` nullable |
-| `Pasaje` | Código público único `TJ-XXXXXXXX` (alfabeto sin caracteres ambiguos, generado con `secrets`) | `unique=True` + `generar_codigo_reserva()` |
+| `Pasaje` | Código público único `VS-XXXXXXXX` (alfabeto sin caracteres ambiguos, generado con `secrets`) | `unique=True` + `generar_codigo_reserva()` |
 | `Pasaje` | Anulación/postergación solo hasta 2 h antes de la salida y sin abordaje registrado | `Pasaje.puede_anular_o_postergar` |
 | `Pasaje` | Abordaje: solo boleto `VENDIDO`, salida activa `PROGRAMADA`/`EN_CURSO`, sin abordaje previo | `evaluar_abordaje()` + `registrar_abordaje()` con `select_for_update` |
 | `Pasaje` | `fecha_abordaje` / `abordado_por` de solo lectura en Django Admin | `readonly_fields` |
@@ -244,14 +252,14 @@ una salida anula sus pasajes activos.
   ├─ /online/salidas/<id>/reservar/?asiento=<id>
   │     ├─ GET: datos del pasajero (nombre, DNI, teléfono, email) + honeypot
   │     ├─ POST: límite por IP/hora (cache) + CSRF + validación + constraint BD
-  │     │        crea Pasaje RESERVADO, canal=WEB, vendedor=None, código TJ-…
+  │     │        crea Pasaje RESERVADO, canal=WEB, vendedor=None, código VS-…
   │     │        registra auditoría RESERVA_WEB (usuario_username='venta-web')
   │     └─ redirige a la confirmación con el código de la reserva
   ├─ /online/reserva/<codigo>/ → confirmación: código, QR SVG, cuenta regresiva,
   │                               datos personales enmascarados, botón PDF si VENDIDO
   ├─ /online/reserva/<codigo>/ticket/ → ticket imprimible (HTML) + enlace PDF
   ├─ /online/reserva/<codigo>/pdf/ → boleto digital PDF con QR (solo WEB + VENDIDO)
-  └─ /online/consulta/?codigo=TJ-… → consulta pública por código
+  └─ /online/consulta/?codigo=VS-… → consulta pública por código
 Taquilla: /pasajes/lista/?canal=WEB + confirmar reserva (pasa a VENDIDO)
 Staff: /pasajes/abordaje/ (verificación y registro de abordaje, ver 4.7)
 Expiración: reservas vencidas → ANULADO "Reserva vencida automáticamente."
@@ -259,16 +267,16 @@ Expiración: reservas vencidas → ANULADO "Reserva vencida automáticamente."
 ```
 
 - **Separación de layouts y accesos:** la raíz `/` redirige a la tienda pública
-  `/online/` sin login; el sitio público (venta online y seguimiento de
-  encomiendas) usa `templates/base_public.html` con navegación solo de comprador
-  (Comprar Pasajes, Consultar mi reserva y Rastrear Encomienda); no muestra
-  ningún enlace de acceso al personal ni los menús internos, ni siquiera si hay
-  una sesión de staff abierta. Con sesión iniciada solo añade el botón **Panel
-  interno** y el menú de cuenta. El layout interno (`templates/base.html`) vive
-  bajo `/panel/` (protegido con `login_required`), conserva los menús por rol y
-  ofrece **Ver sitio público** en el menú de usuario. `/login/` es una pantalla
-  exclusiva de personal a la que se entra por URL directa (con enlace de vuelta a
-  la tienda); los compradores nunca necesitan iniciar sesión.
+  `/online/` sin login; el sitio público (venta online, checkout simulado y
+  seguimiento de encomiendas) usa `templates/base_public.html` con navegación
+  solo de comprador (Comprar Pasajes, Consultar mi reserva y Rastrear
+  Encomienda); no muestra ningún enlace de acceso al personal, botón **Panel
+  interno** ni menús de cuenta/internos, ni siquiera si hay una sesión de staff
+  abierta. El layout interno (`templates/base.html`) vive bajo `/panel/`
+  (protegido con `login_required`), conserva los menús por rol y ofrece **Ver
+  sitio público** en el menú de usuario. `/login/` es una pantalla exclusiva de
+  personal a la que se entra por URL directa; los compradores nunca necesitan
+  iniciar sesión.
 - **Privacidad:** en las pantallas públicas el DNI, teléfono y correo se
   muestran enmascarados (`71****67`, `99***77`, `ro***@example.com`); el código
   de reserva actúa como token de acceso no adivinable (≈ 40 bits).
@@ -348,12 +356,12 @@ Boleto digital (app venta_online)
     ├─ QR PNG en memoria (qrcode) + ReportLab → PDF (sin archivos temporales)
     ├─ DNI enmascarado (71****67), datos de ruta/asiento/bus/embarque/precio,
     │  estado VENDIDO, pago (Pagado en línea / taquilla) y notas
-    └─ Content-Disposition: attachment; filename="boleto-TJ-XXXXXXXX.pdf"
+    └─ Content-Disposition: attachment; filename="boleto-VS-XXXXXXXX.pdf"
        Cache-Control: private, no-store
 
 Verificación y abordaje (staff: ADMIN | JEFE | BOLETERO)
   GET/POST /pasajes/abordaje/?q=<código | URL del QR | DNI>
-    ├─ extrae TJ-XXXXXXXX de texto/URL escaneada → redirige al detalle del boleto
+    ├─ extrae VS-XXXXXXXX de texto/URL escaneada → redirige al detalle del boleto
     ├─ DNI (8 dígitos): 1 resultado → redirige; varios → lista; ninguno → aviso
     └─ muestra salidas próximas activas PROGRAMADA/EN_CURSO (desde −6 h) con
        conteos vendidos / abordados / pendientes / reservados

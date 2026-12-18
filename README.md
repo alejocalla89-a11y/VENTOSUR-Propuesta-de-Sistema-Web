@@ -33,7 +33,7 @@ cierre de caja y reportes (Excel/PDF).
 |---|---|
 | **Flota** | CRUD completo de agencias, rutas, buses (genera croquis de asientos automáticamente), conductores y salidas programadas. Eliminación lógica y protección de registros relacionados. |
 | **Pasajes** | Croquis interactivo por salida, venta y reserva de asientos (límite de 30 min), confirmación de reservas, liberación automática de reservas vencidas, anulación y postergación a otra salida (solo hasta 2 h antes y sin abordaje registrado), manifiesto de pasajeros imprimible con columna de abordaje. Distingue canal **Taquilla** / **Web** y permite filtrar boletos por canal. |
-| **Venta online** | Landing pública (`/online/`) con buscador por origen, destino y fecha, croquis de asientos por salida, registro de datos del pasajero, reserva con expiración configurable, **código único** (`TJ-XXXXXXXX`), **QR SVG** y ticket imprimible. Consulta pública por código con datos personales enmascarados. Sin login; protegida con CSRF, honeypot, límite por IP y rate limiting en Nginx. |
+| **Venta online** | Landing pública (`/online/`) con buscador por origen, destino y fecha, croquis de asientos por salida, registro de datos del pasajero, reserva con expiración configurable, **código único** (`VS-XXXXXXXX`), **QR SVG** y ticket imprimible. Consulta pública por código con datos personales enmascarados. Sin login; protegida con CSRF, honeypot, límite por IP y rate limiting en Nginx. |
 | **Pagos online** | Pago de la reserva web con **Mercado Pago Checkout Pro** (preferencias, retorno y webhook firmado con verificación servidor-a-servidor) o con pasarela **simulada** en desarrollo/tests. El monto se toma siempre del pasaje; el pago aprobado confirma el boleto (`VENDIDO`) y limpia la expiración. Si la reserva venció o ya se vendió, el pago queda **reembolso pendiente** y se audita. Procesamiento **idempotente** y bloqueo por fila. Puede deshabilitarse con `PAGOS_PROVIDER=ninguno` (pago solo en taquilla). |
 | **Ticket QR y abordaje** | **Boleto digital descargable en PDF con QR** (solo pasajes web `VENDIDO`; DNI enmascarado, ruta, asiento, bus, hora, estado de pago y notas). El QR conserva la URL pública de verificación. Pantalla staff **Verificar / Abordaje** (`/pasajes/abordaje/`) con búsqueda por código, URL del QR escaneada o DNI, registro atómico e idempotente del abordaje, bloqueo de boletos no válidos y **reversión solo para `ADMIN`/`JEFE`**; todo auditado (`ABORDAJE` / `REVERTIR_ABORDAJE`). |
 | **Encomiendas** | Registro con tarifa automática (base + peso × tarifa/kg), código de guía único (`ENC-AAAA-NNNN`), avance de estados (Recibida → En tránsito → En destino → Entregada), baja lógica y **seguimiento público** por código sin iniciar sesión. |
@@ -227,20 +227,21 @@ pre-commit run --all-files
 │   ├── health_urls.py / health_views.py
 │   ├── middleware.py           # Correlation ID, logging de requests, headers de seguridad, auditoría de auth
 │   └── context_processors.py   # APP_VERSION, APP_ENVIRONMENT, rol, etc.
-├── usuarios/                   # Usuario personalizado, roles, CRUD, perfil, decoradores de permisos
-├── flota/                      # Agencias, rutas, buses, asientos, conductores, salidas
-├── pasajes/                    # Pasajes, croquis, manifiesto, verificación/abordaje, reglas de negocio, códigos web
-├── venta_online/               # Landing pública, búsqueda, croquis, reserva, QR/PDF del boleto y consulta
-├── pagos/                      # Pagos online: Pago, proveedores (Mercado Pago/simulado), webhook y conciliación
-├── encomiendas/                # Encomiendas, seguimiento público
-├── finanzas/                   # Cierre de caja, alertas, reportes Excel/PDF
-├── auditoria/                  # AuditLog inmutable, señales auth, vista solo ADMIN, CSV, admin read-only
-├── templates/                  # Plantillas base, dashboard, login, seguimiento, errores y apps
-├── static/                     # CSS propio y recursos estáticos
+├── usuarios/                   # Usuario personalizado, roles, CRUD, perfil, helpers/constantes de permisos
+├── flota/                      # Agencias, rutas, buses, asientos, conductores, salidas y templates/
+├── pasajes/                    # Pasajes, croquis, manifiesto, abordaje QR, services.py y templates/
+├── venta_online/               # Landing pública, búsqueda, croquis, reserva, QR/PDF del boleto y templates/
+├── pagos/                      # Pagos online: Pago, proveedores (Mercado Pago/simulado), webhook, checkout y templates/
+├── encomiendas/                # Encomiendas, seguimiento público, services.py y templates/
+├── finanzas/                   # Cierre de caja, alertas, reportes Excel/PDF, services.py y templates/
+├── auditoria/                  # AuditLog inmutable, señales auth, vista solo ADMIN, CSV y templates/
+├── templates/                  # Plantillas globales (base, base_public, dashboard, login, seguimiento, errors/)
+├── static/css/                 # CSS modular (base.css, public.css, public-animations.css, login.css)
 ├── tests/                      # Suite pytest (modelos, vistas, integración)
 ├── docker/                     # Dockerfile, compose dev/prod, nginx, backups, init-db
 ├── scripts/                    # init-ssl.sh, deploy.sh, renew-ssl.sh, backup.sh, restore.sh
-├── docs/                       # DEPLOYMENT.md, ARCHITECTURE.md, SECURITY.md
+├── docs/                       # DEPLOYMENT.md, ARCHITECTURE.md, SECURITY.md y poster/ (póster UNAJ)
+├── .agent/rules/               # Reglas locales con convenciones del proyecto
 ├── seed.py                     # Datos de demostración idempotentes
 ├── requirements.txt            # Dependencias de producción
 ├── requirements-dev.txt        # Dependencias de desarrollo/tests
