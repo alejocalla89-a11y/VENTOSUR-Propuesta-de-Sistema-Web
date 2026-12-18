@@ -1,0 +1,703 @@
+/* ==========================================================================
+   Sitio público - capa de animaciones, brillo y microinteracciones
+   ========================================================================== */
+
+/* Cabecera con efecto al hacer scroll */
+.pub-header {
+    transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.pub-header.is-scrolled {
+    background: linear-gradient(110deg, rgba(4, 14, 30, 0.96), rgba(9, 30, 58, 0.96));
+    box-shadow: 0 1rem 2.5rem rgba(2, 10, 24, 0.34);
+    border-bottom-color: rgba(56, 189, 248, 0.18);
+}
+
+.pub-brand-mark {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    animation: pubMarkPulse 4.2s ease-in-out infinite;
+}
+
+.pub-brand:hover .pub-brand-mark {
+    transform: scale(1.08) rotate(-5deg);
+    box-shadow: 0 0.85rem 2rem rgba(251, 191, 36, 0.55);
+}
+
+.pub-nav-link {
+    transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pub-nav-link:hover {
+    transform: translateY(-1px);
+}
+
+.pub-nav-link.active {
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.32), 0 0.35rem 1rem rgba(2, 12, 30, 0.22);
+}
+
+/* Botones con brillo deslizante y flechas dinámicas */
+.public-site .btn-primary,
+.public-site .btn-success {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.public-site .btn-primary::after,
+.public-site .btn-success::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    animation: pubBtnSweep 5s ease-in-out infinite;
+}
+
+.public-site .btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+}
+
+.public-site .btn .bi-arrow-right,
+.public-site .btn .bi-arrow-left {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.public-site .btn:hover .bi-arrow-right {
+    transform: translateX(4px);
+}
+
+.public-site .btn:hover .bi-arrow-left {
+    transform: translateX(-3px);
+}
+
+.hero-publico .btn-light {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.hero-publico .btn-light:hover {
+    transform: translateY(-2px);
+    background: #fff;
+    box-shadow: 0 1.1rem 2rem rgba(3, 12, 28, 0.34);
+}
+
+.hero-publico .btn-outline-light:hover {
+    transform: translateY(-2px);
+}
+
+/* Hero animado */
+.hero-publico {
+    background:
+        radial-gradient(900px 480px at 88% -15%, rgba(56, 189, 248, 0.36), transparent 62%),
+        radial-gradient(700px 420px at -5% 115%, rgba(245, 158, 11, 0.26), transparent 62%),
+        linear-gradient(122deg, #041024 0%, #092142 38%, #0f3473 72%, #1d4ed8 118%);
+    background-size: 100% 100%, 100% 100%, 180% 180%;
+    animation: pubSkyShift 15s ease-in-out infinite;
+    padding: 2.75rem 2.25rem 3.85rem !important;
+}
+
+.hero-publico::before {
+    animation: pubGridDrift 28s linear infinite;
+}
+
+.hero-publico::after {
+    animation: pubRingBreath 9s ease-in-out infinite;
+}
+
+.hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, translate;
+    transition: translate 0.35s ease-out;
+}
+
+.hero-orb--sky {
+    width: 340px;
+    height: 340px;
+    top: -120px;
+    right: 6%;
+    background: #38bdf8;
+    opacity: 0.32;
+    animation: pubOrbA 12s ease-in-out infinite;
+}
+
+.hero-orb--amber {
+    width: 280px;
+    height: 280px;
+    bottom: -110px;
+    left: -70px;
+    background: #f59e0b;
+    opacity: 0.26;
+    animation: pubOrbB 14s ease-in-out infinite;
+}
+
+.hero-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.22;
+    animation: pubTwinkle 3.8s ease-in-out infinite;
+}
+
+.hero-star:nth-child(1) { top: 16%; left: 10%; animation-delay: 0s; }
+.hero-star:nth-child(2) { top: 24%; left: 44%; width: 4px; height: 4px; animation-delay: 0.8s; }
+.hero-star:nth-child(3) { top: 12%; left: 62%; animation-delay: 1.6s; }
+.hero-star:nth-child(4) { top: 68%; left: 48%; width: 2px; height: 2px; animation-delay: 2.2s; }
+.hero-star:nth-child(5) { top: 34%; left: 92%; animation-delay: 0.5s; }
+.hero-star:nth-child(6) { top: 18%; left: 82%; width: 2px; height: 2px; animation-delay: 2.7s; }
+
+/* Título del hero con brillo suave */
+.hero-title-shimmer {
+    background: linear-gradient(95deg, #ffffff 0%, #ffffff 38%, #fde68a 52%, #7dd3fc 66%, #ffffff 82%, #ffffff 100%);
+    background-size: 240% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: pubTextShimmer 7.5s linear infinite;
+}
+
+.hero-title-shimmer.hero-anim {
+    animation: pubFadeUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both, pubTextShimmer 7.5s linear 0.6s infinite;
+}
+
+/* Punto pulsante "en vivo" */
+.pub-live-dot {
+    display: inline-block;
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 0 currentColor;
+    animation: pubDotPing 2.2s ease-out infinite;
+    flex-shrink: 0;
+}
+
+.hero-badge .pub-live-dot {
+    background: #fbbf24;
+    color: rgba(251, 191, 36, 0.7);
+}
+
+.pub-section-kicker-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pub-section-kicker-live .pub-live-dot {
+    background: #10b981;
+    color: rgba(16, 185, 129, 0.65);
+    width: 0.44rem;
+    height: 0.44rem;
+}
+
+.pub-pill.is-ok .pub-live-dot {
+    background: #10b981;
+    color: rgba(16, 185, 129, 0.65);
+}
+
+.pub-pill.is-low .pub-live-dot {
+    background: #f59e0b;
+    color: rgba(245, 158, 11, 0.7);
+}
+
+.pub-pill.is-empty .pub-live-dot {
+    background: #ef4444;
+    animation: none;
+}
+
+/* Entrada escalonada en el hero */
+.hero-anim {
+    animation: pubFadeUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-anim-1 { animation-delay: 0.05s; }
+.hero-anim-2 { animation-delay: 0.14s; }
+.hero-anim-3 { animation-delay: 0.22s; }
+.hero-anim-4 { animation-delay: 0.3s; }
+.hero-anim-5 { animation-delay: 0.38s; }
+
+.hero-chips span {
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-chips span:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Tarjeta lateral del hero con mini-escena animada del bus */
+.hero-card {
+    overflow: hidden;
+    padding: 0 !important;
+    animation: pubCardEnter 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.hero-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 2.15rem 3.8rem rgba(3, 12, 28, 0.45) !important;
+}
+
+.hero-card-scene {
+    position: relative;
+    background: linear-gradient(135deg, #06152e, #0d2e63 65%, #1d4ed8);
+    border-bottom: 1px solid rgba(15, 42, 82, 0.08);
+    overflow: hidden;
+}
+
+.hero-card-scene svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.hero-card-scene .hc-mtn-far { animation: pubSlideMtn 30s linear infinite; }
+.hero-card-scene .hc-mtn-near { animation: pubSlideMtn 16s linear infinite; }
+.hero-card-scene .hc-streaks line { stroke-dasharray: 28 96; animation: pubStreak 1.5s linear infinite; }
+.hero-card-scene .hc-streaks line:nth-child(2) { animation-delay: -0.5s; animation-duration: 1.2s; }
+.hero-card-scene .hc-streaks line:nth-child(3) { animation-delay: -0.9s; animation-duration: 1.8s; }
+.hero-card-scene .hc-road { stroke-dasharray: 26 20; animation: pubRoad 0.65s linear infinite; }
+.hero-card-scene .hc-bus { animation: pubBusBounce 1.05s ease-in-out infinite; transform-origin: center bottom; }
+.hero-card-scene .hc-beam { animation: pubBeam 3s ease-in-out infinite; }
+.hero-card-scene .hc-wheel { transform-box: fill-box; transform-origin: center; animation: pubWheel 0.5s linear infinite; }
+
+.hero-card-body {
+    padding: 1.35rem 1.5rem 1.5rem;
+}
+
+.hero-steps li {
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.hero-steps li::before {
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.hero-steps li:hover {
+    transform: translateX(3px);
+    color: #0b2545;
+}
+
+.hero-steps li:hover::before {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+    transform: scale(1.08);
+}
+
+/* Buscador con barra degradada animada y foco elevado */
+.pub-search-card {
+    overflow: hidden;
+    animation: pubFadeUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.pub-search-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1d4ed8, #38bdf8, #fbbf24, #f97316, #1d4ed8);
+    background-size: 240% 100%;
+    animation: pubBarFlow 6s linear infinite;
+}
+
+.pub-search-card:focus-within {
+    border-color: rgba(37, 99, 235, 0.28) !important;
+    box-shadow: 0 1.65rem 3.5rem rgba(15, 42, 82, 0.18) !important;
+}
+
+/* Tarjetas de salidas, rutas, pasos y viajes */
+.salida-card::before {
+    background: linear-gradient(90deg, #1d4ed8, #38bdf8, #fbbf24, #f97316, #1d4ed8);
+    background-size: 240% 100%;
+    transition: height 0.2s ease;
+}
+
+.salida-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 1.65rem 3rem rgba(15, 42, 82, 0.16) !important;
+}
+
+.salida-card:hover::before {
+    animation: pubBarFlow 3s linear infinite;
+}
+
+.salida-route-pill .bi-arrow-right {
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.salida-card:hover .salida-route-pill .bi-arrow-right,
+.pub-trip-card:hover .salida-route-pill .bi-arrow-right {
+    transform: translateX(3px);
+}
+
+.route-card {
+    overflow: hidden;
+}
+
+.route-card .min-w-0 {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.route-card .btn {
+    white-space: nowrap;
+}
+
+.route-icon {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.route-card:hover .route-icon {
+    transform: scale(1.1) rotate(-6deg);
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    box-shadow: 0 0.65rem 1.25rem rgba(37, 99, 235, 0.3);
+}
+
+.route-card:hover .btn-outline-primary {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+}
+
+.pub-step-card {
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.pub-step-card:hover {
+    transform: translateY(-6px);
+    border-color: #bfdbfe !important;
+    box-shadow: 0 1.35rem 2.6rem rgba(15, 42, 82, 0.13) !important;
+}
+
+.pub-step-num {
+    transition: transform 0.28s ease, color 0.28s ease;
+}
+
+.pub-step-card:hover .pub-step-num {
+    transform: scale(1.08) translate(-4px, 4px);
+    color: rgba(37, 99, 235, 0.14);
+}
+
+.paso-icono {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pub-step-card:hover .paso-icono {
+    transform: scale(1.08) rotate(-5deg);
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    box-shadow: 0 0.7rem 1.35rem rgba(37, 99, 235, 0.28);
+}
+
+.pub-trip-card {
+    position: relative;
+}
+
+.pub-trip-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #1d4ed8, #38bdf8, #fbbf24);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pub-trip-card:hover::before {
+    transform: scaleY(1);
+}
+
+/* Cabeceras internas, CTA, progreso, auth y boleto */
+.pub-page-head {
+    background-size: 100% 100%, 180% 180%;
+    animation: pubSkyShift 14s ease-in-out infinite, pubFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pub-page-head::after {
+    animation: pubRingBreath 8s ease-in-out infinite;
+}
+
+.pub-cta-band {
+    background-size: 100% 100%, 180% 180%;
+    animation: pubSkyShift 13s ease-in-out infinite;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pub-cta-band:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 1.85rem 3.5rem rgba(15, 42, 82, 0.28);
+}
+
+.pub-cta-band::after {
+    animation: pubRingBreath 8s ease-in-out infinite;
+}
+
+.pub-progress .pub-progress-step.is-active i {
+    animation: pubIconPulse 2s ease-in-out infinite;
+}
+
+.pub-auth-card,
+.pub-ticket-card {
+    position: relative;
+    animation: pubCardEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pub-auth-card::before,
+.pub-ticket-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1d4ed8, #38bdf8, #fbbf24, #f97316, #1d4ed8);
+    background-size: 240% 100%;
+    animation: pubBarFlow 5.5s linear infinite;
+}
+
+.pub-icon-tile {
+    animation: pubPopIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pub-auth-card:hover .pub-icon-tile {
+    transform: scale(1.06) rotate(-4deg);
+}
+
+.qr-box {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.qr-box:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 6px #eef5ff, 0 1.35rem 2.5rem rgba(37, 99, 235, 0.16);
+}
+
+/* Croquis del bus con cabecera de asiento y rebote */
+.croquis-bus {
+    animation: pubFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.asiento {
+    position: relative;
+}
+
+.asiento::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 22%;
+    right: 22%;
+    height: 3px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.22;
+}
+
+.asiento-libre {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, box-shadow 0.18s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.asiento-libre:hover {
+    transform: translateY(-3px) scale(1.1);
+    box-shadow: 0 0.6rem 1.15rem rgba(5, 150, 105, 0.36);
+}
+
+.asiento-libre:active {
+    transform: translateY(0) scale(0.96);
+}
+
+/* Footer con acento superior y hover suave */
+.pub-footer {
+    position: relative;
+}
+
+.pub-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #38bdf8 30%, #fbbf24 55%, #f97316 70%, transparent);
+    opacity: 0.7;
+}
+
+.pub-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.pub-footer-links a:hover {
+    transform: translateX(3px);
+}
+
+/* Scroll-reveal progresivo (solo oculta si JS marca .pub-reveal-init) */
+.pub-reveal-init .pub-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.pub-reveal-init .pub-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.pub-delay-1 { --reveal-delay: 60ms; }
+.pub-delay-2 { --reveal-delay: 120ms; }
+.pub-delay-3 { --reveal-delay: 180ms; }
+.pub-delay-4 { --reveal-delay: 240ms; }
+
+/* Keyframes públicos */
+@keyframes pubMarkPulse {
+    0%, 100% { box-shadow: 0 0.6rem 1.4rem rgba(249, 115, 22, 0.35); }
+    50% { box-shadow: 0 0.75rem 1.9rem rgba(251, 191, 36, 0.56); }
+}
+
+@keyframes pubBtnSweep {
+    0%, 68% { left: -130%; }
+    100% { left: 165%; }
+}
+
+@keyframes pubSkyShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes pubGridDrift {
+    from { background-position: 0 0; }
+    to { background-position: 48px 48px; }
+}
+
+@keyframes pubRingBreath {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes pubOrbA {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-24px, 20px) scale(1.08); }
+}
+
+@keyframes pubOrbB {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(26px, -18px) scale(1.1); }
+}
+
+@keyframes pubTwinkle {
+    0%, 100% { opacity: 0.16; transform: scale(0.85); }
+    50% { opacity: 0.88; transform: scale(1.25); }
+}
+
+@keyframes pubTextShimmer {
+    from { background-position: 0% center; }
+    to { background-position: 240% center; }
+}
+
+@keyframes pubDotPing {
+    0% { box-shadow: 0 0 0 0 currentColor; }
+    70% { box-shadow: 0 0 0 6px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes pubIconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.16); }
+}
+
+@keyframes pubBarFlow {
+    from { background-position: 0% 50%; }
+    to { background-position: 240% 50%; }
+}
+
+@keyframes pubFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pubCardEnter {
+    from { opacity: 0; transform: translateY(20px) scale(0.975); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pubPopIn {
+    from { opacity: 0; transform: scale(0.68); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pubSlideMtn {
+    from { transform: translateX(0); }
+    to { transform: translateX(-220px); }
+}
+
+@keyframes pubStreak {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 124; }
+}
+
+@keyframes pubRoad {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 46; }
+}
+
+@keyframes pubBusBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+
+@keyframes pubBeam {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.65; }
+}
+
+@keyframes pubWheel {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 767.98px) {
+    .hero-publico {
+        padding: 2rem 1.35rem !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .public-site *,
+    .public-site *::before,
+    .public-site *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .pub-reveal-init .pub-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

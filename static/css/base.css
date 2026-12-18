@@ -1,0 +1,85 @@
+/* ==========================================================================
+   VentoSur - Estilos personalizados
+   ========================================================================== */
+
+:root {
+    --tj-primary: #0d6efd;
+    --tj-dark: #212529;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Navbar */
+.navbar-brand {
+    letter-spacing: -0.02em;
+}
+
+.nav-link {
+    white-space: nowrap;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 0.75rem;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+/* Tablas */
+.table > :not(caption) > * > * {
+    padding: 0.65rem 0.75rem;
+}
+
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}
+
+/* Badges suaves */
+.badge {
+    font-weight: 600;
+}
+
+/* Croquis de asientos (pasajes) */
+.btn-asiento {
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-asiento:hover:not(:disabled) {
+    transform: scale(1.06);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Inputs */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--tj-primary);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Dropdown */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12);
+    border-radius: 0.5rem;
+}
+
+/* Footer */
+footer {
+    font-size: 0.85rem;
+}
+
+/* Responsive tweaks */
+@media (max-width: 991.98px) {
+    .navbar-nav .nav-link {
+        padding-left: 0.5rem;
+    }
+}
