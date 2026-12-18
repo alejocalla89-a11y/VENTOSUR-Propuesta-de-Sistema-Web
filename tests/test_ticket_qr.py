@@ -116,7 +116,7 @@ def _como(client, usuario):
 
 class TestQRYPDF:
     def test_qr_png_es_una_imagen_png_valida(self):
-        png = generar_qr_png('https://ventosur.pe/online/reserva/TJ-AB12CD34/')
+        png = generar_qr_png('https://ventosur.pe/online/reserva/VS-AB12CD34/')
         assert png.startswith(b'\x89PNG\r\n\x1a\n')
         assert len(png) > 200
 
@@ -186,12 +186,12 @@ class TestDescargaPDF:
         assert resp.status_code == 404
 
     def test_pdf_ignora_pasajes_de_taquilla(self, client, salida, user_boletero):
-        pasaje = _crear_pasaje(salida, canal='TAQUILLA', codigo='TJ-TAQUILLA', vendedor=user_boletero)
+        pasaje = _crear_pasaje(salida, canal='TAQUILLA', codigo='VS-TAQUILLA', vendedor=user_boletero)
         resp = client.get(reverse('venta_online:descargar_pdf', args=[pasaje.codigo]))
         assert resp.status_code == 404
 
     def test_pdf_codigo_inexistente_da_404(self, client):
-        resp = client.get(reverse('venta_online:descargar_pdf', args=['TJ-NOEXISTE']))
+        resp = client.get(reverse('venta_online:descargar_pdf', args=['VS-NOEXISTE']))
         assert resp.status_code == 404
 
     def test_confirmacion_muestra_boton_pdf_solo_si_esta_vendido(self, client, salida):
@@ -226,13 +226,13 @@ class TestServiciosAbordaje:
     @pytest.mark.parametrize(
         'texto,esperado',
         [
-            ('TJ-AB12CD34', 'TJ-AB12CD34'),
-            ('tj-ab12cd34', 'TJ-AB12CD34'),
-            ('https://ventosur.pe/online/reserva/TJ-AB12CD34/', 'TJ-AB12CD34'),
-            ('https://ventosur.pe/online/reserva/tj-ab12cd34/?x=1', 'TJ-AB12CD34'),
-            ('codigo TJ-AB12CD34 por favor', 'TJ-AB12CD34'),
+            ('VS-AB12CD34', 'VS-AB12CD34'),
+            ('vs-ab12cd34', 'VS-AB12CD34'),
+            ('https://ventosur.pe/online/reserva/VS-AB12CD34/', 'VS-AB12CD34'),
+            ('https://ventosur.pe/online/reserva/vs-ab12cd34/?x=1', 'VS-AB12CD34'),
+            ('codigo VS-AB12CD34 por favor', 'VS-AB12CD34'),
             ('71234567', ''),
-            ('TJ-AB12CD3', ''),
+            ('VS-AB12CD3', ''),
             ('', ''),
             (None, ''),
         ],
@@ -424,17 +424,17 @@ class TestBusquedaAbordaje:
 
     def test_busqueda_codigo_inexistente_muestra_error(self, client, user_boletero):
         _como(client, user_boletero)
-        resp = client.get(reverse('pasajes:abordaje_salidas'), {'q': 'TJ-AAAAAAAA'})
+        resp = client.get(reverse('pasajes:abordaje_salidas'), {'q': 'VS-AAAAAAAA'})
         assert resp.status_code == 200
         html = resp.content.decode()
-        assert 'No encontramos ningún boleto con el código TJ-AAAAAAAA' in html
+        assert 'No encontramos ningún boleto con el código VS-AAAAAAAA' in html
 
-    @pytest.mark.parametrize('q', ['ABC', '123', 'TJ-AB12', '712345678'])
+    @pytest.mark.parametrize('q', ['ABC', '123', 'VS-AB12', '712345678'])
     def test_busqueda_formato_invalido_muestra_error(self, client, user_boletero, q):
         _como(client, user_boletero)
         resp = client.get(reverse('pasajes:abordaje_salidas'), {'q': q})
         assert resp.status_code == 200
-        assert 'Ingresa un código TJ-XXXXXXXX' in resp.content.decode()
+        assert 'Ingresa un código VS-XXXXXXXX' in resp.content.decode()
 
     def test_busqueda_por_dni_unico_redirige(self, client, user_boletero, salida):
         _como(client, user_boletero)

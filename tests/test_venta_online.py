@@ -88,7 +88,7 @@ class TestModeloYServicios:
 
     def test_generar_codigo_formato(self):
         codigo = generar_codigo_reserva()
-        assert re.fullmatch(r'TJ-[A-HJ-KM-NP-Z2-9]{8}', codigo)
+        assert re.fullmatch(r'VS-[A-HJ-KM-NP-Z2-9]{8}', codigo)
         assert len(codigo) == 11
 
     def test_generar_codigo_unico(self):
@@ -114,7 +114,7 @@ class TestModeloYServicios:
         assert pasaje.fecha_limite_reserva is not None
         diff = pasaje.fecha_limite_reserva - timezone.now()
         assert timedelta(minutes=29) < diff < timedelta(minutes=31)
-        assert pasaje.codigo.startswith('TJ-')
+        assert pasaje.codigo.startswith('VS-')
         assert pasaje.es_web is True
 
     def test_reserva_vencida_property(self, salida):
@@ -149,7 +149,7 @@ class TestModeloYServicios:
         assert enmascarar_email('sin-correo') == ''
 
     def test_qr_svg(self):
-        svg = generar_qr_svg('https://ventosur.pe/online/reserva/TJ-AB12CD34/')
+        svg = generar_qr_svg('https://ventosur.pe/online/reserva/VS-AB12CD34/')
         assert svg.startswith('<svg')
         assert '<path' in svg
 
@@ -358,7 +358,7 @@ class TestReservaWeb:
         assert pasaje.pasajero_dni == '71234567'
         assert pasaje.pasajero_telefono == '999 888 777'
         assert pasaje.pasajero_email == 'rosa@example.com'
-        assert pasaje.codigo.startswith('TJ-')
+        assert pasaje.codigo.startswith('VS-')
 
         log = AuditLog.objects.get(accion=AuditLog.ACCION_RESERVA_WEB)
         assert log.entidad == 'Pasaje'
@@ -529,7 +529,7 @@ class TestConfirmacionYConsulta:
         assert pasaje.estado == 'ANULADO'
 
     def test_detalle_reserva_404_codigo_inexistente(self, client):
-        resp = client.get(reverse('venta_online:detalle_reserva', args=['TJ-NOEXISTE']))
+        resp = client.get(reverse('venta_online:detalle_reserva', args=['VS-NOEXISTE']))
         assert resp.status_code == 404
 
     def test_detalle_reserva_ignora_pasajes_de_taquilla(self, client, salida, user_boletero):
@@ -542,9 +542,9 @@ class TestConfirmacionYConsulta:
             precio=salida.ruta.precio_pasaje,
             estado='VENDIDO',
             vendedor=user_boletero,
-            codigo='TJ-TAQUILLA',
+            codigo='VS-TAQUILLA',
         )
-        resp = client.get(reverse('venta_online:detalle_reserva', args=['TJ-TAQUILLA']))
+        resp = client.get(reverse('venta_online:detalle_reserva', args=['VS-TAQUILLA']))
         assert resp.status_code == 404
 
     def test_ticket_activo(self, client, salida):
@@ -575,10 +575,10 @@ class TestConfirmacionYConsulta:
     def test_consulta_formato_invalido(self, client):
         resp = client.get(reverse('venta_online:consulta'), {'codigo': 'ABC'})
         assert resp.status_code == 200
-        assert 'formato TJ-XXXXXXXX' in resp.content.decode('utf-8')
+        assert 'formato VS-XXXXXXXX' in resp.content.decode('utf-8')
 
     def test_consulta_codigo_inexistente(self, client):
-        resp = client.get(reverse('venta_online:consulta'), {'codigo': 'TJ-AAAAAAAA'})
+        resp = client.get(reverse('venta_online:consulta'), {'codigo': 'VS-AAAAAAAA'})
         assert resp.status_code == 200
         assert 'No encontramos ninguna reserva' in resp.content.decode('utf-8')
 
