@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil - VentoSur{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0"><i class="bi bi-person-circle"></i> Mi Perfil</h3>
+    <a href="{% url 'usuarios:cambiar_password' %}" class="btn btn-outline-warning">
+        <i class="bi bi-key"></i> Cambiar Contraseña
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body py-4">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 80px; height: 80px; font-size: 2rem;">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+                <h5 class="mb-1">{{ request.user.get_full_name|default:request.user.username }}</h5>
+                <p class="text-muted small mb-2">@{{ request.user.username }}</p>
+                <span class="badge bg-info text-dark">{{ request.user.get_rol_display }}</span>
+                {% if request.user.agencia %}
+                <div class="small text-muted mt-2"><i class="bi bi-geo-alt"></i> {{ request.user.agencia }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Datos Personales</div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Usuario</label>
+                            <input type="text" class="form-control" value="{{ request.user.username }}" disabled>
+                            <div class="form-text">El nombre de usuario no se puede cambiar.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">DNI</label>
+                            {{ form.dni }}
+                            {% if form.dni.errors %}<div class="text-danger small">{{ form.dni.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nombres</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Apellidos</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Correo Electrónico</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Guardar Cambios
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

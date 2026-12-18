@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Usuario - VentoSur{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Eliminar Usuario</h3>
+    <a href="{% url 'usuarios:lista_usuarios' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="card border-danger shadow-sm">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmar Eliminación</h5>
+    </div>
+    <div class="card-body">
+        <p class="lead">¿Eliminar al usuario <strong>{{ usuario.username }}</strong>?</p>
+
+        <div class="alert alert-info">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Usuario</dt>
+                <dd class="col-sm-9 fw-bold">{{ usuario.username }}</dd>
+                <dt class="col-sm-3">Nombre</dt>
+                <dd class="col-sm-9">{{ usuario.first_name }} {{ usuario.last_name }}</dd>
+                <dt class="col-sm-3">Rol</dt>
+                <dd class="col-sm-9">{{ usuario.get_rol_display }}</dd>
+                <dt class="col-sm-3">Agencia</dt>
+                <dd class="col-sm-9">{{ usuario.agencia|default:"Global" }}</dd>
+            </dl>
+        </div>
+
+        {% if dependencias %}
+        <div class="alert alert-warning">
+            <strong><i class="bi bi-exclamation-triangle"></i> Tiene actividad registrada</strong>
+            <p class="mb-0 mt-2">Este usuario tiene <strong>{{ dependencias|join:", " }}</strong>.</p>
+            <p class="mb-0 mt-2">Por integridad del historial, <strong>no se eliminará: se desactivará</strong> (no podrá iniciar sesión, pero sus registros se conservan).</p>
+        </div>
+        {% else %}
+        <div class="alert alert-danger">
+            <strong><i class="bi bi-exclamation-triangle"></i> Acción irreversible</strong>
+            <p class="mb-0 mt-2">Este usuario no tiene actividad registrada y será eliminado permanentemente.</p>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-{% if dependencias %}pause-circle{% else %}trash{% endif %}"></i>
+                    {% if dependencias %}Sí, Desactivar{% else %}Sí, Eliminar{% endif %}
+                </button>
+                <a href="{% url 'usuarios:lista_usuarios' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

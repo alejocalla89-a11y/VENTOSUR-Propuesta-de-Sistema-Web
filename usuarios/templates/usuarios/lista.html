@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Usuarios - VentoSur{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Gestión de Usuarios</h3>
+    <a href="{% url 'usuarios:crear_usuario' %}" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Nuevo Usuario
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Usuario, nombres, DNI, email...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Rol</label>
+                <select name="rol" class="form-select">
+                    <option value="">Todos</option>
+                    {% for value, label in roles %}
+                    <option value="{{ value }}" {% if rol == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Agencia</label>
+                <select name="agencia" class="form-select">
+                    <option value="">Todas</option>
+                    {% for a in agencias %}
+                    <option value="{{ a.id }}" {% if agencia_id == a.id|stringformat:"s" %}selected{% endif %}>{{ a.ciudad }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Estado</label>
+                <select name="activo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="true" {% if activo == 'true' %}selected{% endif %}>Activos</option>
+                    <option value="false" {% if activo == 'false' %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+                {% if query or rol or agencia_id or activo %}
+                <a href="{% url 'usuarios:lista_usuarios' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Nombre Completo</th>
+                        <th>DNI</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Agencia</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in page_obj %}
+                    <tr>
+                        <td class="fw-bold">{{ u.username }}</td>
+                        <td>{{ u.first_name }} {{ u.last_name }}</td>
+                        <td class="font-monospace">{{ u.dni|default:"-" }}</td>
+                        <td>{{ u.email|default:"-" }}</td>
+                        <td>
+                            {% if u.rol == 'ADMIN' %}
+                                <span class="badge bg-danger">{{ u.get_rol_display }}</span>
+                            {% elif u.rol == 'JEFE' %}
+                                <span class="badge bg-primary">{{ u.get_rol_display }}</span>
+                            {% elif u.rol == 'BOLETERO' %}
+                                <span class="badge bg-success">{{ u.get_rol_display }}</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">{{ u.get_rol_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.agencia.ciudad|default:"Global" }}</td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'usuarios:editar_usuario' u.id %}"
+                                   class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if u != request.user and not u.is_superuser %}
+                                <button type="button"
+                                        class="btn btn-outline-{% if u.is_active %}warning{% else %}success{% endif %}"
+                                        onclick="toggleUsuario({{ u.id }}, {{ u.is_active|yesno:'true,false' }})"
+                                        title="{% if u.is_active %}Desactivar{% else %}Activar{% endif %}">
+                                    <i class="bi bi-{% if u.is_active %}pause{% else %}play{% endif %}"></i>
+                                </button>
+                                {% endif %}
+                                {% if request.user.rol == 'ADMIN' or request.user.is_superuser %}
+                                {% if u != request.user and not u.is_superuser %}
+                                <a href="{% url 'usuarios:eliminar_usuario' u.id %}"
+                                   class="btn btn-outline-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No hay usuarios que coincidan con los filtros.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="px-3 py-2">
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1&q={{ query }}&rol={{ rol }}&agencia={{ agencia_id }}&activo={{ activo }}">&laquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&rol={{ rol }}&agencia={{ agencia_id }}&activo={{ activo }}">Ant</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&rol={{ rol }}&agencia={{ agencia_id }}&activo={{ activo }}">Sig</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&q={{ query }}&rol={{ rol }}&agencia={{ agencia_id }}&activo={{ activo }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4 text-muted">No hay usuarios registrados.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleUsuario(id, actual) {
+    if (confirm(`¿${actual ? 'Desactivar' : 'Activar'} este usuario?`)) {
+        fetch(`{% url 'usuarios:toggle_usuario' 0 %}`.replace('0', id), {
+            method: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json'}
+        }).then(r => r.json()).then(d => {
+            if (d.success) location.reload(); else alert(d.error || d.mensaje);
+        });
+    }
+}
+</script>
+{% endblock %}
