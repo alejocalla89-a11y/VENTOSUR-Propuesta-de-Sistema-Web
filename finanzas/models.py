@@ -1,14 +1,12 @@
-from django.db import models
 from django.conf import settings
+from django.db import models
+
 from flota.models import Agencia
+
 
 class CierreCaja(models.Model):
     fecha = models.DateField()
-    usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name='cierres_caja'
-    )
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='cierres_caja')
     agencia = models.ForeignKey(Agencia, on_delete=models.PROTECT, related_name='cierres_caja')
     total_pasajes = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_encomiendas = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -20,14 +18,11 @@ class CierreCaja(models.Model):
     class Meta:
         ordering = ['-fecha', '-fecha_cierre']
         constraints = [
-            models.UniqueConstraint(
-                fields=['fecha', 'usuario', 'agencia'],
-                name='unique_cierre_diario_usuario_agencia'
-            )
+            models.UniqueConstraint(fields=['fecha', 'usuario', 'agencia'], name='unique_cierre_diario_usuario_agencia')
         ]
 
     def __str__(self):
-        return f"Cierre {self.fecha} | {self.usuario.username} | {self.agencia.nombre}"
+        return f'Cierre {self.fecha} | {self.usuario.username} | {self.agencia.nombre}'
 
 
 class Alerta(models.Model):
@@ -45,4 +40,4 @@ class Alerta(models.Model):
         ordering = ['-fecha_creacion']
 
     def __str__(self):
-        return f"[{self.nivel}] {self.mensaje}"
+        return f'[{self.nivel}] {self.mensaje}'
