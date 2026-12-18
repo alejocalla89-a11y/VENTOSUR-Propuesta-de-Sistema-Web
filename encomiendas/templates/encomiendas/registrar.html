@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Registrar Encomienda{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Registrar Nueva Encomienda</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Ruta (calcula tarifa automática)</label>
+                            <select name="ruta_id" class="form-select" required>
+                                {% for r in rutas %}
+                                    <option value="{{ r.id }}">{{ r }} (Base: S/ {{ r.tarifa_base_encomienda }} + S/ {{ r.tarifa_kg_encomienda }}/kg)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Salida Asignada (Opcional)</label>
+                            <select name="salida_id" class="form-select">
+                                <option value="">-- Sin asignar aún --</option>
+                                {% for s in salidas %}
+                                    <option value="{{ s.id }}">{{ s.ruta }} | {{ s.fecha_hora_salida|date:"d/m H:i" }} ({{ s.bus.placa }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">DNI Remitente</label>
+                            <input type="text" name="remitente_dni" class="form-control" maxlength="8" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Nombre Remitente</label>
+                            <input type="text" name="remitente_nombre" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">DNI Destinatario</label>
+                            <input type="text" name="destinatario_dni" class="form-control" maxlength="8" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Nombre Destinatario</label>
+                            <input type="text" name="destinatario_nombre" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Teléfono</label>
+                            <input type="text" name="destinatario_telefono" class="form-control">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Descripción del Paquete</label>
+                            <input type="text" name="descripcion" class="form-control" placeholder="Ej: Caja de documentos" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Peso (kg)</label>
+                            <input type="number" step="0.1" min="0.1" name="peso_kg" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success">Guardar y Generar Guía</button>
+                        <a href="{% url 'encomiendas:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,43 +1,53 @@
-from decimal import Decimal
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from usuarios.decorators import rol_requerido
+from django.shortcuts import get_object_or_404, redirect, render
+
 from flota.models import Ruta, Salida
+from usuarios.decorators import ROLES_ENCOMIENDAS, rol_requerido
+
 from .models import Encomienda
+from .services import (
+    avanzar_estado_encomienda,
+    buscar_encomienda_por_guia,
+    dar_baja_encomienda,
+    listar_encomiendas_activas,
+    parsear_peso_positivo,
+    registrar_nueva_encomienda,
+)
+
 
 def seguimiento_publico(request):
     codigo = request.GET.get('codigo', '').strip().upper()
-    encomienda = None
-    buscado = False
+    buscado = bool(codigo)
+    encomienda = buscar_encomienda_por_guia(codigo) if buscado else None
 
-    if codigo:
-        buscado = True
-        encomienda = Encomienda.objects.select_related('ruta__origen', 'ruta__destino', 'salida').filter(
-            codigo_guia=codigo, activo=True
-        ).first()
-
-    return render(request, 'seguimiento.html', {
-        'encomienda': encomienda,
-        'codigo': codigo,
-        'buscado': buscado,
-    })
+    return render(
+        request,
+        'seguimiento.html',
+        {
+            'encomienda': encomienda,
+            'codigo': codigo,
+            'buscado': buscado,
+        },
+    )
 
 
-@rol_requerido(['ADMIN', 'JEFE', 'ENCOMIENDAS'])
+@rol_requerido(ROLES_ENCOMIENDAS)
 def lista_encomiendas(request):
     estado = request.GET.get('estado', '')
-    encomiendas = Encomienda.objects.filter(activo=True).select_related('ruta__origen', 'ruta__destino', 'salida', 'encargado')
-    if estado:
-        encomiendas = encomiendas.filter(estado=estado)
+    encomiendas = listar_encomiendas_activas(estado)
 
-    return render(request, 'encomiendas/lista.html', {
-        'encomiendas': encomiendas,
-        'estado_actual': estado,
-        'estados': Encomienda.ESTADOS,
-    })
+    return render(
+        request,
+        'encomiendas/lista.html',
+        {
+            'encomiendas': encomiendas,
+            'estado_actual': estado,
+            'estados': Encomienda.ESTADOS,
+        },
+    )
 
 
-@rol_requerido(['ADMIN', 'JEFE', 'ENCOMIENDAS'])
+@rol_requerido(ROLES_ENCOMIENDAS)
 def registrar_encomienda(request):
     rutas = Ruta.objects.filter(activo=True).select_related('origen', 'destino')
     salidas = Salida.objects.filter(estado='PROGRAMADA', activo=True).select_related('ruta', 'bus')
@@ -48,53 +58,38 @@ def registrar_encomienda(request):
         salida = Salida.objects.filter(id=salida_id, activo=True).first() if salida_id else None
 
         try:
-            peso = Decimal(request.POST.get('peso_kg', '1'))
-            if peso <= 0:
-                raise ValueError
-        except Exception:
-            messages.error(request, "El peso debe ser un número mayor a 0.")
+            peso = parsear_peso_positivo(request.POST.get('peso_kg', '1'))
+        except ValueError as exc:
+            messages.error(request, str(exc))
             return redirect('encomiendas:registrar')
 
-        enc = Encomienda.objects.create(
+        enc = registrar_nueva_encomienda(
+            request,
             ruta=ruta,
             salida=salida,
-            remitente_dni=request.POST.get('remitente_dni', '').strip(),
-            remitente_nombre=request.POST.get('remitente_nombre', '').strip(),
-            destinatario_dni=request.POST.get('destinatario_dni', '').strip(),
-            destinatario_nombre=request.POST.get('destinatario_nombre', '').strip(),
-            destinatario_telefono=request.POST.get('destinatario_telefono', '').strip(),
-            descripcion=request.POST.get('descripcion', '').strip(),
-            peso_kg=peso,
+            datos=request.POST,
+            peso=peso,
             encargado=request.user,
         )
-        messages.success(request, f"Encomienda registrada con guía {enc.codigo_guia} (Monto: S/ {enc.monto:.2f}).")
+        messages.success(request, f'Encomienda registrada con guía {enc.codigo_guia} (Monto: S/ {enc.monto:.2f}).')
         return redirect('encomiendas:lista')
 
     return render(request, 'encomiendas/registrar.html', {'rutas': rutas, 'salidas': salidas})
 
 
-@rol_requerido(['ADMIN', 'JEFE', 'ENCOMIENDAS'])
+@rol_requerido(ROLES_ENCOMIENDAS)
 def avanzar_estado(request, encomienda_id):
     enc = get_object_or_404(Encomienda, id=encomienda_id, activo=True)
-    flujo = {
-        'RECIBIDA': 'EN_TRANSITO',
-        'EN_TRANSITO': 'EN_DESTINO',
-        'EN_DESTINO': 'ENTREGADA',
-    }
-    siguiente = flujo.get(enc.estado)
-    if siguiente:
-        enc.estado = siguiente
-        enc.save()
-        messages.success(request, f"Guía {enc.codigo_guia} actualizada a: {enc.get_estado_display()}.")
+    if avanzar_estado_encomienda(request, enc):
+        messages.success(request, f'Guía {enc.codigo_guia} actualizada a: {enc.get_estado_display()}.')
     else:
-        messages.info(request, "Esta encomienda ya fue entregada.")
+        messages.info(request, 'Esta encomienda ya fue entregada.')
     return redirect('encomiendas:lista')
 
 
-@rol_requerido(['ADMIN', 'JEFE', 'ENCOMIENDAS'])
+@rol_requerido(ROLES_ENCOMIENDAS)
 def baja_encomienda(request, encomienda_id):
     enc = get_object_or_404(Encomienda, id=encomienda_id, activo=True)
-    enc.activo = False
-    enc.save()
-    messages.warning(request, f"Guía {enc.codigo_guia} dada de baja lógicamente.")
+    dar_baja_encomienda(request, enc)
+    messages.warning(request, f'Guía {enc.codigo_guia} dada de baja lógicamente.')
     return redirect('encomiendas:lista')
