@@ -381,7 +381,7 @@ def abordaje_salidas(request):
         else:
             messages.error(
                 request,
-                'Ingresa un código TJ-XXXXXXXX (o pega la URL del QR) o un DNI de 8 dígitos.',
+                'Ingresa un código VS-XXXXXXXX (o pega la URL del QR) o un DNI de 8 dígitos.',
             )
 
     desde = timezone.now() - timedelta(hours=6)

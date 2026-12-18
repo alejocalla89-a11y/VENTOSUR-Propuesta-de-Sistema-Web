@@ -18,9 +18,9 @@
     <div class="card-body">
         <form method="get" action="{% url 'pasajes:abordaje_salidas' %}" class="row g-2 align-items-end">
             <div class="col-md-9">
-                <label for="id_q" class="form-label fw-semibold">Código de boleto (TJ-XXXXXXXX), URL del QR o DNI</label>
+                <label for="id_q" class="form-label fw-semibold">Código de boleto (VS-XXXXXXXX), URL del QR o DNI</label>
                 <input type="text" id="id_q" name="q" value="{{ q }}" class="form-control form-control-lg"
-                       placeholder="Ej: TJ-AB12CD34 o 71234567" autofocus autocomplete="off">
+                       placeholder="Ej: VS-AB12CD34 o 71234567" autofocus autocomplete="off">
             </div>
             <div class="col-md-3 d-grid">
                 <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search"></i> Verificar</button>

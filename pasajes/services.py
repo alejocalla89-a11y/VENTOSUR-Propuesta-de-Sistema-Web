@@ -14,7 +14,7 @@ from .models import Pasaje
 
 # Alfabeto sin caracteres ambiguos (0/O, 1/I/L) para códigos dictados por teléfono.
 ALFABETO_CODIGO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-PATRON_CODIGO_RESERVA = re.compile(r'TJ-[A-Z0-9]{8}')
+PATRON_CODIGO_RESERVA = re.compile(r'VS-[A-Z0-9]{8}')
 PATRON_DNI = re.compile(r'^\d{8}$')
 ESTADOS_SALIDA_ABORDAJE = ('PROGRAMADA', 'EN_CURSO')
 
@@ -25,14 +25,14 @@ class AbordajeError(Exception):
 
 def generar_codigo_reserva():
     """
-    Genera un código público único para una reserva web (formato ``TJ-XXXXXXXX``).
+    Genera un código público único para una reserva web (formato ``VS-XXXXXXXX``).
 
     Reintenta si el código ya existe; el campo ``codigo`` tiene restricción
     ``unique`` en base de datos como última barrera ante colisiones.
     """
     for _ in range(12):
         sufijo = ''.join(secrets.choice(ALFABETO_CODIGO) for _ in range(8))
-        codigo = f'TJ-{sufijo}'
+        codigo = f'VS-{sufijo}'
         if not Pasaje.objects.filter(codigo=codigo).exists():
             return codigo
     raise RuntimeError('No se pudo generar un código de reserva único.')
@@ -94,7 +94,7 @@ def expirar_reserva_si_vencida(pasaje):
 
 def extraer_codigo_reserva(texto):
     """
-    Extrae un código ``TJ-XXXXXXXX`` desde un texto o una URL escaneada.
+    Extrae un código ``VS-XXXXXXXX`` desde un texto o una URL escaneada.
 
     Devuelve el código en mayúsculas o una cadena vacía si no lo encuentra.
     """

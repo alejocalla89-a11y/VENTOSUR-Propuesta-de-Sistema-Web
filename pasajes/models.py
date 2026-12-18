@@ -35,7 +35,7 @@ class Pasaje(models.Model):
         unique=True,
         null=True,
         blank=True,
-        help_text='Código público de la reserva web (ej: TJ-AB12CD34).',
+        help_text='Código público de la reserva web (ej: VS-AB12CD34).',
     )
     vendedor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
