@@ -19,14 +19,18 @@ from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Tabl
 
 from pasajes.services import enmascarar_dni
 
-AZUL = colors.HexColor('#0d6efd')
-AZUL_CLARO = colors.HexColor('#dbeafe')
-VERDE_FONDO = colors.HexColor('#e7f6ec')
-VERDE_BORDE = colors.HexColor('#a3cfbb')
-GRIS = colors.HexColor('#6c757d')
-GRIS_FONDO = colors.HexColor('#f8f9fa')
-BORDE = colors.HexColor('#dee2e6')
-TEXTO = colors.HexColor('#212529')
+NAVY = colors.HexColor('#0b2545')
+AZUL = colors.HexColor('#1d4ed8')
+AZUL_CLARO = colors.HexColor('#bae6fd')
+AMBAR = colors.HexColor('#f59e0b')
+AMBAR_CLARO = colors.HexColor('#fde68a')
+VERDE_FONDO = colors.HexColor('#ecfdf5')
+VERDE_BORDE = colors.HexColor('#6ee7b7')
+VERDE_TEXTO = colors.HexColor('#065f46')
+GRIS = colors.HexColor('#64748b')
+GRIS_FONDO = colors.HexColor('#f8fafd')
+BORDE = colors.HexColor('#dce6f4')
+TEXTO = colors.HexColor('#0b1f3a')
 
 
 def _estilo(nombre, **opciones):
@@ -43,12 +47,12 @@ def _estilo(nombre, **opciones):
 S_BRAND = _estilo('tj_brand', fontName='Helvetica-Bold', fontSize=20, leading=23, textColor=colors.white)
 S_BRAND_SUB = _estilo('tj_brand_sub', fontSize=8, leading=10, textColor=AZUL_CLARO)
 S_HEADER_SMALL = _estilo(
-    'tj_header_small', fontName='Helvetica-Bold', fontSize=7.5, leading=10, textColor=AZUL_CLARO, alignment=TA_RIGHT
+    'tj_header_small', fontName='Helvetica-Bold', fontSize=7.5, leading=10, textColor=AMBAR_CLARO, alignment=TA_RIGHT
 )
 S_CODE = _estilo(
     'tj_code', fontName='Helvetica-Bold', fontSize=16, leading=19, textColor=colors.white, alignment=TA_RIGHT
 )
-S_ROUTE = _estilo('tj_route', fontName='Helvetica-Bold', fontSize=16, leading=19)
+S_ROUTE = _estilo('tj_route', fontName='Helvetica-Bold', fontSize=16, leading=19, textColor=NAVY)
 S_ROUTE_SUB = _estilo('tj_route_sub', fontSize=8.5, leading=11, textColor=GRIS)
 S_LABEL = _estilo('tj_label', fontName='Helvetica-Bold', fontSize=7.2, leading=10, textColor=GRIS)
 S_VALUE = _estilo('tj_value', fontSize=9.5, leading=12)
@@ -57,8 +61,8 @@ S_QR_TITLE = _estilo(
     'tj_qr_title', fontName='Helvetica-Bold', fontSize=8.5, leading=11, alignment=TA_CENTER, textColor=TEXTO
 )
 S_QR_URL = _estilo('tj_qr_url', fontSize=7, leading=9, alignment=TA_CENTER, textColor=GRIS)
-S_STATUS_LABEL = _estilo('tj_status_label', fontName='Helvetica-Bold', fontSize=7.2, leading=10, textColor=GRIS)
-S_STATUS_VALUE = _estilo('tj_status_value', fontName='Helvetica-Bold', fontSize=9.5, leading=12, textColor=TEXTO)
+S_STATUS_LABEL = _estilo('tj_status_label', fontName='Helvetica-Bold', fontSize=7.2, leading=10, textColor=VERDE_TEXTO)
+S_STATUS_VALUE = _estilo('tj_status_value', fontName='Helvetica-Bold', fontSize=9.5, leading=12, textColor=VERDE_TEXTO)
 S_NOTE = _estilo('tj_note', fontSize=8, leading=11, textColor=GRIS)
 S_FOOTER = _estilo('tj_footer', fontSize=7, leading=9.5, alignment=TA_CENTER, textColor=GRIS)
 
@@ -73,7 +77,7 @@ def generar_qr_png(texto, box_size=10, border=2):
     )
     qr.add_data(texto)
     qr.make(fit=True)
-    imagen = qr.make_image(fill_color='black', back_color='white')
+    imagen = qr.make_image(fill_color='#0b2545', back_color='white')
     salida = BytesIO()
     imagen.save(salida, kind='PNG')
     return salida.getvalue()
@@ -130,7 +134,8 @@ def generar_pdf_boleto(pasaje, url_verificacion, pago_aprobado=None):
     encabezado.setStyle(
         TableStyle(
             [
-                ('BACKGROUND', (0, 0), (-1, -1), AZUL),
+                ('BACKGROUND', (0, 0), (-1, -1), NAVY),
+                ('LINEBELOW', (0, 0), (-1, -1), 3, AMBAR),
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
                 ('LEFTPADDING', (0, 0), (0, 0), 14),
                 ('RIGHTPADDING', (0, 0), (0, 0), 6),
@@ -183,7 +188,7 @@ def generar_pdf_boleto(pasaje, url_verificacion, pago_aprobado=None):
     qr_caja.setStyle(
         TableStyle(
             [
-                ('BOX', (0, 0), (-1, -1), 0.75, BORDE),
+                ('BOX', (0, 0), (-1, -1), 1, AZUL),
                 ('BACKGROUND', (0, 0), (-1, -1), colors.white),
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                 ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),

@@ -151,7 +151,7 @@ class ConsultaReservaForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 'class': CLASE_CONTROL,
-                'placeholder': 'Ej: TJ-AB12CD34',
+                'placeholder': 'Ej: VS-AB12CD34',
                 'autocomplete': 'off',
                 'style': 'text-transform: uppercase;',
             }
@@ -160,6 +160,6 @@ class ConsultaReservaForm(forms.Form):
 
     def clean_codigo(self):
         codigo = self.cleaned_data['codigo'].strip().upper()
-        if not codigo.startswith('TJ-') or len(codigo) != 11:
-            raise forms.ValidationError('El código debe tener el formato TJ-XXXXXXXX.')
+        if not codigo.startswith('VS-') or len(codigo) != 11:
+            raise forms.ValidationError('El código debe tener el formato VS-XXXXXXXX.')
         return codigo
