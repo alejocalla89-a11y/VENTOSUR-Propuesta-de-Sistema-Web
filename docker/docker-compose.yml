@@ -1,0 +1,120 @@
+# =============================================================================
+# DOCKER COMPOSE - DESARROLLO LOCAL
+# =============================================================================
+# Uso: docker compose -f docker/docker-compose.yml up -d --build
+# Logs: docker compose -f docker/docker-compose.yml logs -f web
+# Shell: docker compose -f docker/docker-compose.yml exec web sh
+# Nginx opcional: docker compose -f docker/docker-compose.yml --profile with-nginx up -d
+# =============================================================================
+
+name: ventosur_dev
+
+services:
+  # --- Base de Datos: PostgreSQL ---
+  db:
+    image: postgres:16-alpine
+    container_name: ventosur_db_dev
+    environment:
+      POSTGRES_DB: ventosur_dev
+      POSTGRES_USER: ventosur
+      POSTGRES_PASSWORD: ventosur_dev_password
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ventosur -d ventosur_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ventosur_network
+
+  # --- Cache: Redis ---
+  redis:
+    image: redis:7-alpine
+    container_name: ventosur_redis_dev
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_dev_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ventosur_network
+
+  # --- Aplicación Django ---
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production          # Misma imagen, instalando también requirements-dev
+      args:
+        INSTALL_DEV: "true"
+    container_name: ventosur_web_dev
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      - DJANGO_ENV=development
+      - RUN_SEED=True
+      - DJANGO_DEBUG=True
+      - DJANGO_SECRET_KEY=dev-secret-key-change-in-production
+      - ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0,web
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=ventosur_dev
+      - DB_USER=ventosur
+      - DB_PASSWORD=ventosur_dev_password
+      - DB_HOST=db
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/1
+      - CACHE_BACKEND=django.core.cache.backends.redis.RedisCache
+      - EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+    volumes:
+      - ..:/app                  # Código montado para hot reload
+      - static_dev_data:/app/staticfiles
+      - media_dev_data:/app/media
+      - logs_dev_data:/app/logs
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ventosur_network
+    stdin_open: true
+    tty: true
+
+  # --- Nginx (Reverse Proxy) - Opcional en desarrollo ---
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ventosur_nginx_dev
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/dev.conf:/etc/nginx/nginx.conf:ro
+      - ../static:/app/static:ro
+      - media_dev_data:/app/media:ro
+    depends_on:
+      - web
+    networks:
+      - ventosur_network
+    profiles:
+      - with-nginx  # Solo iniciar con: docker compose --profile with-nginx up -d
+
+# --- Volúmenes ---
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  static_dev_data:
+  media_dev_data:
+  logs_dev_data:
+
+# --- Red ---
+networks:
+  ventosur_network:
+    driver: bridge

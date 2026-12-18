@@ -1,0 +1,188 @@
+# =============================================================================
+# DOCKER COMPOSE - PRODUCCIÓN
+# =============================================================================
+# Requisitos previos (ver docs/DEPLOYMENT.md):
+#   1. Copiar .env.production.example -> .env.prod y completar valores.
+#   2. Obtener certificados SSL:  bash scripts/init-ssl.sh
+#   3. Levantar el stack:         bash scripts/deploy.sh prod
+#
+# Uso manual:
+#   docker compose -f docker/docker-compose.prod.yml --env-file .env.prod up -d --build
+#   docker compose -f docker/docker-compose.prod.yml --env-file .env.prod logs -f web
+# =============================================================================
+
+name: ventosur
+
+services:
+  # --- Base de Datos: PostgreSQL ---
+  db:
+    image: postgres:16-alpine
+    container_name: ventosur_db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ventosur}
+      POSTGRES_USER: ${DB_USER:-ventosur}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatorio en .env.prod}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    # No se expone a Internet: solo accesible desde la red interna de Docker.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ventosur} -d ${DB_NAME:-ventosur}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - ventosur_network
+    restart: unless-stopped
+
+  # --- Cache: Redis ---
+  redis:
+    image: redis:7-alpine
+    container_name: ventosur_redis
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD es obligatorio en .env.prod}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks:
+      - ventosur_network
+    restart: unless-stopped
+
+  # --- Aplicación Django (Gunicorn) ---
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production
+    container_name: ventosur_web
+    command: >
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:8000
+      --workers ${WEB_WORKERS:-4}
+      --worker-class gthread
+      --threads 2
+      --timeout 60
+      --keep-alive 5
+      --max-requests 1000
+      --max-requests-jitter 100
+      --access-logfile -
+      --error-logfile -
+      --log-level info
+      --capture-output
+    environment:
+      - DJANGO_ENV=${DJANGO_ENV:-production}
+      - DJANGO_DEBUG=False
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY es obligatorio en .env.prod}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS:-}
+      - ADMIN_URL=${ADMIN_URL:-admin/}
+      - DB_NAME=${DB_NAME:-ventosur}
+      - DB_USER=${DB_USER:-ventosur}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_SSL=False
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/1
+      - EMAIL_HOST=${EMAIL_HOST:-}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_USE_TLS=${EMAIL_USE_TLS:-True}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-VentoSur <noreply@ventosur.com>}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - APP_VERSION=${APP_VERSION:-1.0.0}
+      - RUN_SEED=${RUN_SEED:-False}
+    volumes:
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+      - logs_data:/app/logs
+    # Solo accesible desde localhost (Nginx es el único punto de entrada público)
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ventosur_network
+    restart: unless-stopped
+    healthcheck:
+      # El Host debe coincidir con ALLOWED_HOSTS (y X-Forwarded-Proto con el
+      # proxy TLS de Nginx) para que Django acepte la petición interna.
+      test: ["CMD-SHELL", "curl -fsS -H 'X-Forwarded-Proto: https' -H 'Host: ${DOMAIN:-localhost}' http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # --- Nginx (Reverse Proxy + SSL Termination) ---
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ventosur_nginx
+    environment:
+      - DOMAIN=${DOMAIN:-ventosur.com}
+      # La plantilla montada en /etc/nginx/templates se renderiza a /etc/nginx/nginx.conf
+      - NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/prod.conf:/etc/nginx/templates/nginx.conf.template:ro
+      - ./nginx/proxy_params:/etc/nginx/proxy_params:ro
+      - ./letsencrypt:/etc/letsencrypt:ro
+      - ./certbot-webroot:/var/www/certbot:ro
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - ventosur_network
+    restart: unless-stopped
+
+  # --- Certbot (renovación de certificados SSL Let's Encrypt) ---
+  # Perfil "ssl": se ejecuta de forma puntual desde scripts/init-ssl.sh y
+  # scripts/renew-ssl.sh (cron diario). Ver docs/DEPLOYMENT.md.
+  certbot:
+    image: certbot/certbot:latest
+    container_name: ventosur_certbot
+    profiles:
+      - ssl
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - ./certbot-webroot:/var/www/certbot
+    command: >
+      renew --webroot -w /var/www/certbot --quiet
+      --deploy-hook "echo Certificado renovado; reiniciar nginx para aplicarlo"
+    networks:
+      - ventosur_network
+
+# --- Volúmenes Persistentes ---
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  static_data:
+    driver: local
+  media_data:
+    driver: local
+  logs_data:
+    driver: local
+
+# --- Red ---
+networks:
+  ventosur_network:
+    driver: bridge
