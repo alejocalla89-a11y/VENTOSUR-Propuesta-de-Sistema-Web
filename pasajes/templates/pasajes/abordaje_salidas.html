@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Verificación de abordaje{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="mb-0"><i class="bi bi-qr-code-scan"></i> Verificación de abordaje</h3>
+        <p class="text-muted small mb-0">
+            Escanea o ingresa el código del boleto, pega la URL del QR o busca por DNI.
+        </p>
+    </div>
+    <a href="{% url 'pasajes:lista_pasajes' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-ticket-perforated"></i> Boletos
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'pasajes:abordaje_salidas' %}" class="row g-2 align-items-end">
+            <div class="col-md-9">
+                <label for="id_q" class="form-label fw-semibold">Código de boleto (TJ-XXXXXXXX), URL del QR o DNI</label>
+                <input type="text" id="id_q" name="q" value="{{ q }}" class="form-control form-control-lg"
+                       placeholder="Ej: TJ-AB12CD34 o 71234567" autofocus autocomplete="off">
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search"></i> Verificar</button>
+            </div>
+        </form>
+        <div class="form-text mt-2">
+            Con un lector QR conectado, escanea el boleto del pasajero: si el lector escribe la URL completa,
+            extraemos el código automáticamente.
+        </div>
+    </div>
+</div>
+
+{% if resultados_dni %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-person-lines-fill"></i> Boletos encontrados para DNI {{ q }}
+    </div>
+    <div class="list-group list-group-flush">
+        {% for p in resultados_dni %}
+        <a href="{% url 'pasajes:abordaje_pasaje' p.id %}"
+           class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between gap-2 align-items-center">
+            <div>
+                <div class="fw-semibold">
+                    {{ p.pasajero_nombre }}
+                    <span class="badge bg-dark">Asiento {{ p.asiento.numero }}</span>
+                </div>
+                <small class="text-muted">
+                    {{ p.salida.ruta }} &middot; {{ p.salida.fecha_hora_salida|date:"d/m/Y H:i" }} &middot;
+                    {{ p.salida.bus.placa }}{% if p.codigo %} &middot; {{ p.codigo }}{% endif %}
+                </small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                {% if p.estado == 'VENDIDO' %}
+                <span class="badge bg-success">Vendido</span>
+                {% else %}
+                <span class="badge bg-warning text-dark">Reservado</span>
+                {% endif %}
+                {% if p.fecha_abordaje %}
+                <span class="badge bg-primary"><i class="bi bi-check2-circle"></i> Abordado</span>
+                {% endif %}
+                <i class="bi bi-chevron-right text-muted"></i>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<h5 class="mb-3"><i class="bi bi-bus-front"></i> Salidas próximas</h5>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Salida</th>
+                    <th>Ruta</th>
+                    <th>Bus</th>
+                    <th class="text-center">Vendidos</th>
+                    <th class="text-center">Abordados</th>
+                    <th class="text-center">Pendientes</th>
+                    <th class="text-center">Reservas</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in salidas %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ s.fecha_hora_salida|date:"d/m/Y H:i" }}</div>
+                        <small class="text-muted">{{ s.get_estado_display }}</small>
+                    </td>
+                    <td>
+                        {{ s.ruta }}
+                        <br><small class="text-muted">{{ s.ruta.origen.ciudad }} - {{ s.ruta.destino.ciudad }}</small>
+                    </td>
+                    <td>
+                        {{ s.bus.placa }}
+                        <br><small class="text-muted">{{ s.bus.modelo }}</small>
+                    </td>
+                    <td class="text-center"><span class="badge bg-success">{{ s.total_vendidos }}</span></td>
+                    <td class="text-center"><span class="badge bg-primary">{{ s.total_abordados }}</span></td>
+                    <td class="text-center">
+                        <span class="badge {% if s.pendientes_abordaje %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ s.pendientes_abordaje }}
+                        </span>
+                    </td>
+                    <td class="text-center"><span class="badge bg-light text-dark border">{{ s.total_reservados }}</span></td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'pasajes:manifiesto' s.id %}" class="btn btn-sm btn-outline-secondary"
+                           title="Manifiesto de pasajeros">
+                            <i class="bi bi-list-ul"></i>
+                        </a>
+                        <a href="{% url 'pasajes:croquis_salida' s.id %}" class="btn btn-sm btn-outline-primary">Croquis</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No hay salidas próximas programadas o en curso.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

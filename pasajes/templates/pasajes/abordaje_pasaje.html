@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Abordaje {{ pasaje.codigo|default:pasaje.id }} - VentoSur{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h3 class="mb-0"><i class="bi bi-person-badge"></i> Verificación de boleto</h3>
+        <p class="text-muted small mb-0">Boleto #{{ pasaje.id }} &middot; Salida {{ pasaje.salida.fecha_hora_salida|date:"d/m/Y H:i" }}</p>
+    </div>
+    <a href="{% url 'pasajes:abordaje_salidas' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Buscar otro boleto
+    </a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" action="{% url 'pasajes:abordaje_salidas' %}" class="row g-2 align-items-end">
+            <div class="col-md-9">
+                <label for="id_q" class="form-label small fw-semibold mb-1">Escanear / buscar otro código, URL del QR o DNI</label>
+                <input type="text" id="id_q" name="q" class="form-control" placeholder="Ej: TJ-AB12CD34 o 71234567"
+                       autofocus autocomplete="off">
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Verificar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if pasaje.fecha_abordaje %}
+<div class="alert alert-success d-flex align-items-center gap-2">
+    <i class="bi bi-check-circle-fill fs-3"></i>
+    <div>
+        <strong>Abordaje registrado.</strong>
+        {{ pasaje.fecha_abordaje|date:"d/m/Y H:i" }}
+        {% if pasaje.abordado_por %} por {{ pasaje.abordado_por.username }}{% endif %}.
+    </div>
+</div>
+{% elif puede_abordar %}
+<div class="alert alert-primary d-flex align-items-center gap-2">
+    <i class="bi bi-qr-code fs-3"></i>
+    <div>
+        <strong>Boleto válido para abordar.</strong>
+        Verifica la identidad del pasajero (DNI) y confirma el abordaje.
+    </div>
+</div>
+{% else %}
+<div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="bi bi-x-octagon-fill fs-3"></i>
+    <div>
+        <strong>No válido para abordar.</strong>
+        {{ motivo_no_abordaje }}
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold"><i class="bi bi-ticket-perforated"></i> Datos del boleto</span>
+                <span>
+                    {% if pasaje.estado == 'VENDIDO' %}
+                    <span class="badge bg-success">Vendido</span>
+                    {% elif pasaje.estado == 'RESERVADO' %}
+                    <span class="badge bg-warning text-dark">Reservado</span>
+                    {% elif pasaje.estado == 'ANULADO' %}
+                    <span class="badge bg-danger">Anulado</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ pasaje.get_estado_display }}</span>
+                    {% endif %}
+                    {% if pasaje.canal == 'WEB' %}
+                    <span class="badge bg-info text-dark"><i class="bi bi-globe2"></i> Web</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Taquilla</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <div class="text-muted small text-uppercase">Pasajero</div>
+                        <div class="fs-4 fw-bold">{{ pasaje.pasajero_nombre }}</div>
+                        <div class="mb-3">
+                            <span class="text-muted small">DNI:</span>
+                            <strong class="font-monospace">{{ pasaje.pasajero_dni }}</strong>
+                            {% if pasaje.pasajero_telefono %}
+                            <span class="ms-3 text-muted small">Teléfono:</span> {{ pasaje.pasajero_telefono }}
+                            {% endif %}
+                            {% if pasaje.pasajero_email %}
+                            <br><span class="text-muted small">Correo:</span> {{ pasaje.pasajero_email }}
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Código</div>
+                                <div class="fs-5 fw-bold font-monospace">{{ pasaje.codigo|default:"-" }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Asiento</div>
+                                <div class="fs-5 fw-bold">N° {{ pasaje.asiento.numero }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Ruta</div>
+                                <div class="fw-semibold">{{ pasaje.salida.ruta }}</div>
+                                <small class="text-muted">{{ pasaje.salida.ruta.origen.ciudad }} - {{ pasaje.salida.ruta.destino.ciudad }}</small>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Salida</div>
+                                <div class="fw-semibold">{{ pasaje.salida.fecha_hora_salida|date:"d/m/Y H:i" }}</div>
+                                <small class="text-muted">{{ pasaje.salida.get_estado_display }}</small>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Bus / placa</div>
+                                <div class="fw-semibold">{{ pasaje.salida.bus.modelo }} ({{ pasaje.salida.bus.placa }})</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Precio</div>
+                                <div class="fw-semibold">S/ {{ pasaje.precio|floatformat:2 }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Embarque</div>
+                                <div class="fw-semibold">{{ pasaje.salida.ruta.origen.nombre }}</div>
+                                <small class="text-muted">{{ pasaje.salida.ruta.origen.direccion }}</small>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="text-muted small text-uppercase">Emisión</div>
+                                <div class="fw-semibold">{{ pasaje.fecha_emision|date:"d/m/Y H:i" }}</div>
+                                <small class="text-muted">
+                                    {% if pasaje.vendedor %}Vendedor: {{ pasaje.vendedor.username }}{% else %}Venta online{% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="border rounded-3 p-3 bg-light h-100">
+                            <div class="text-muted small text-uppercase mb-1">Estado del pago</div>
+                            {% if pago_aprobado %}
+                            <div class="mb-2">
+                                <span class="badge bg-success fs-6">
+                                    <i class="bi bi-credit-card-2-front"></i> Pagado en línea
+                                </span>
+                            </div>
+                            <div class="small">
+                                {{ pago_aprobado.get_proveedor_display }}<br>
+                                <span class="font-monospace">{{ pago_aprobado.referencia }}</span>
+                                {% if pago_aprobado.fecha_pago %}
+                                <br>{{ pago_aprobado.fecha_pago|date:"d/m/Y H:i" }}
+                                {% endif %}
+                            </div>
+                            {% elif ultimo_pago and ultimo_pago.estado == 'PENDIENTE' %}
+                            <span class="badge bg-warning text-dark fs-6"><i class="bi bi-hourglass-split"></i> Pago pendiente</span>
+                            {% elif ultimo_pago and ultimo_pago.estado == 'RECHAZADO' %}
+                            <span class="badge bg-danger fs-6"><i class="bi bi-x-octagon"></i> Pago rechazado</span>
+                            {% elif ultimo_pago and ultimo_pago.estado == 'REEMBOLSO_PENDIENTE' %}
+                            <span class="badge bg-dark fs-6"><i class="bi bi-exclamation-diamond"></i> Reembolso pendiente</span>
+                            {% else %}
+                            <div class="small text-muted">
+                                Sin pago en línea aprobado. Venta registrada en taquilla/agencia.
+                            </div>
+                            {% endif %}
+
+                            <hr>
+                            <div class="text-muted small text-uppercase mb-1">Abordaje</div>
+                            {% if pasaje.fecha_abordaje %}
+                            <div class="fw-semibold text-success">
+                                <i class="bi bi-check2-circle"></i> Registrado
+                            </div>
+                            <div class="small">
+                                {{ pasaje.fecha_abordaje|date:"d/m/Y H:i:s" }}
+                                {% if pasaje.abordado_por %}<br>Por {{ pasaje.abordado_por.username }}{% endif %}
+                            </div>
+                            {% else %}
+                            <div class="fw-semibold text-muted">Sin registrar</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if pasaje.observacion %}
+                <div class="alert alert-light border mt-3 mb-0 small">
+                    <strong>Observación:</strong> {{ pasaje.observacion }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body d-grid gap-2">
+                {% if puede_abordar %}
+                <form method="post" action="{% url 'pasajes:abordaje_pasaje' pasaje.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="abordar">
+                    <button type="submit" class="btn btn-success btn-lg w-100"
+                            onclick="return confirm('¿Confirmar el abordaje de {{ pasaje.pasajero_nombre|escapejs }} (asiento {{ pasaje.asiento.numero }})?')">
+                        <i class="bi bi-check2-circle"></i> Confirmar abordaje
+                    </button>
+                </form>
+                <p class="small text-muted mb-0">
+                    Al confirmar se registra la hora, el usuario y el evento en auditoría.
+                    Esta acción no se puede repetir para el mismo boleto.
+                </p>
+                {% elif pasaje.fecha_abordaje %}
+                    {% if puede_revertir %}
+                    <form method="post" action="{% url 'pasajes:abordaje_pasaje' pasaje.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="revertir">
+                        <button type="submit" class="btn btn-outline-warning w-100"
+                                onclick="return confirm('¿Revertir el abordaje de {{ pasaje.pasajero_nombre|escapejs }}? Quedará registrado en auditoría.')">
+                            <i class="bi bi-arrow-counterclockwise"></i> Revertir abordaje
+                        </button>
+                    </form>
+                    <p class="small text-muted mb-0">
+                        Solo para corregir errores. La reversión queda auditada con tu usuario.
+                    </p>
+                    {% else %}
+                    <div class="alert alert-light border small mb-0">
+                        Para revertir un abordaje registrado por error, solicita a un ADMIN o JEFE.
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle"></i> No hay acciones disponibles para este boleto.
+                </div>
+                {% endif %}
+                <a href="{% url 'pasajes:manifiesto' pasaje.salida_id %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-list-ul"></i> Ver manifiesto de la salida
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Croquis de Asientos - {{ salida.ruta }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-0">{{ salida.ruta }}</h4>
+        <small class="text-muted">Salida: {{ salida.fecha_hora_salida|date:"d/m/Y H:i" }} | Bus: {{ salida.bus.placa }} | Precio: S/ {{ salida.ruta.precio_pasaje|floatformat:2 }}</small>
+    </div>
+    <a href="{% url 'pasajes:salidas' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Croquis del Bus</span>
+                <div class="small">
+                    <span class="badge bg-success">Libre</span>
+                    <span class="badge bg-warning text-dark">Reservado</span>
+                    <span class="badge bg-danger">Vendido</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3 py-1 bg-light border rounded small fw-bold text-muted">FRENTE DEL BUS (CONDUCTOR)</div>
+                {% for num_fila, asientos_fila in filas.items %}
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                    {% for item in asientos_fila %}
+                        {% if forloop.counter == 3 %}
+                            <div style="width: 30px;"></div>
+                        {% endif %}
+                        {% if item.estado == 'LIBRE' %}
+                            <button type="button"
+                                class="btn btn-outline-success btn-asiento"
+                                style="width: 58px;"
+                                data-id="{{ item.asiento.id }}"
+                                data-numero="{{ item.asiento.numero }}">
+                                {{ item.asiento.numero }}
+                            </button>
+                        {% elif item.estado == 'RESERVADO' %}
+                            <button type="button" class="btn btn-warning text-dark" style="width: 58px;" disabled title="Reservado: {{ item.pasaje.pasajero_nombre }}">
+                                {{ item.asiento.numero }}
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-danger" style="width: 58px;" disabled title="Vendido: {{ item.pasaje.pasajero_nombre }}">
+                                {{ item.asiento.numero }}
+                            </button>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Registrar Venta o Reserva</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="asiento_id" id="asiento_id" required>
+                    <div class="mb-3">
+                        <label class="form-label">Asiento seleccionado</label>
+                        <input type="text" id="asiento_texto" class="form-control fw-bold" placeholder="Haz clic en un asiento verde" readonly required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">DNI del Pasajero</label>
+                        <input type="text" name="pasajero_dni" class="form-control" maxlength="8" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" name="pasajero_nombre" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Teléfono (Opcional)</label>
+                        <input type="text" name="pasajero_telefono" class="form-control">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="accion" value="VENDIDO" class="btn btn-success">Confirmar Venta (S/ {{ salida.ruta.precio_pasaje|floatformat:2 }})</button>
+                        <button type="submit" name="accion" value="RESERVADO" class="btn btn-warning">Reservar Asiento (30 min)</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.btn-asiento').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-asiento').forEach(b => b.classList.remove('btn-success', 'text-white'));
+        btn.classList.add('btn-success', 'text-white');
+        document.getElementById('asiento_id').value = btn.dataset.id;
+        document.getElementById('asiento_texto').value = 'Asiento #' + btn.dataset.numero;
+    });
+});
+</script>
+{% endblock %}
