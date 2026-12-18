@@ -1,0 +1,33 @@
+<form method="get" action="{% url 'venta_online:salidas' %}" class="row g-3 align-items-end">
+    {% if form.non_field_errors %}
+    <div class="col-12">
+        <div class="alert alert-danger py-2 mb-0">{{ form.non_field_errors|join:" " }}</div>
+    </div>
+    {% endif %}
+    <div class="col-md-4">
+        <label class="form-label fw-semibold" for="{{ form.origen.id_for_label }}">
+            <i class="bi bi-geo-alt"></i> {{ form.origen.label }}
+        </label>
+        {{ form.origen }}
+        {% for error in form.origen.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-4">
+        <label class="form-label fw-semibold" for="{{ form.destino.id_for_label }}">
+            <i class="bi bi-geo"></i> {{ form.destino.label }}
+        </label>
+        {{ form.destino }}
+        {% for error in form.destino.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-2">
+        <label class="form-label fw-semibold" for="{{ form.fecha.id_for_label }}">
+            <i class="bi bi-calendar-event"></i> {{ form.fecha.label }}
+        </label>
+        {{ form.fecha }}
+        {% for error in form.fecha.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search"></i> Buscar
+        </button>
+    </div>
+</form>

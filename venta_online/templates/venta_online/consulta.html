@@ -1,0 +1,36 @@
+{% extends 'base_public.html' %}
+{% block title %}Consultar reserva - VentoSur{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-lg-6">
+        <div class="card shadow-sm pub-auth-card pub-form-card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="pub-icon-tile"><i class="bi bi-qr-code"></i></div>
+                    <h4 class="fw-bold mb-1">Consulta tu reserva</h4>
+                    <p class="text-muted mb-0">Ingresa el código que recibiste al reservar tu asiento.</p>
+                </div>
+                <form method="get" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.codigo.id_for_label }}">{{ form.codigo.label }}</label>
+                        {{ form.codigo }}
+                        {% for error in form.codigo.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> Consultar reserva
+                        </button>
+                    </div>
+                </form>
+                <hr class="my-4">
+                <div class="text-center small">
+                    <a href="{% url 'venta_online:inicio' %}" class="text-decoration-none fw-semibold">
+                        <i class="bi bi-arrow-left"></i> Volver a la venta online
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

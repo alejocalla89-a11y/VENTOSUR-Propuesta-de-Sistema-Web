@@ -1,0 +1,82 @@
+{% extends 'base_public.html' %}
+{% block title %}Salidas disponibles - VentoSur{% endblock %}
+
+{% block content %}
+<div class="pub-page-head d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="pub-breadcrumb"><i class="bi bi-bus-front"></i> Búsqueda de viajes</span>
+        <h3>Salidas disponibles</h3>
+        <p>Selecciona una salida para ver el croquis de asientos en tiempo real.</p>
+    </div>
+    <a href="{% url 'venta_online:inicio' %}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-arrow-left"></i> Volver al inicio
+    </a>
+</div>
+
+<div class="card shadow-sm pub-search-card is-inline mb-4">
+    <div class="card-body">
+        {% include 'venta_online/_buscador.html' %}
+    </div>
+</div>
+
+{% if datos_salidas %}
+<div class="d-grid gap-3">
+    {% for item in datos_salidas %}
+    <div class="card shadow-sm pub-trip-card pub-reveal pub-delay-{% cycle '1' '2' '3' '4' %}">
+        <div class="card-body p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-5">
+                    <span class="salida-route-pill mb-2">
+                        {{ item.salida.ruta.origen.ciudad }} <i class="bi bi-arrow-right"></i> {{ item.salida.ruta.destino.ciudad }}
+                    </span>
+                    <div class="pub-trip-route">{{ item.salida.ruta }}</div>
+                    <div class="pub-trip-sub">
+                        <i class="bi bi-geo-alt"></i> {{ item.salida.ruta.origen.nombre }}
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2 pub-trip-divider">
+                    <div class="pub-kv">
+                        <span>Salida</span>
+                        <strong>{{ item.salida.fecha_hora_salida|date:"d/m/Y" }}</strong>
+                        <small class="text-muted">{{ item.salida.fecha_hora_salida|date:"H:i" }} hrs</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="pub-kv">
+                        <span>Bus &middot; Duración</span>
+                        <strong>{{ item.salida.bus.modelo }}</strong>
+                        <small class="text-muted">{{ item.salida.bus.placa }} &middot; {{ item.salida.ruta.duracion_horas }} h</small>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 d-flex flex-wrap flex-lg-column align-items-center align-items-lg-end justify-content-between gap-2">
+                    <div class="text-lg-end">
+                        <div class="salida-price"><small>S/</small> {{ item.salida.ruta.precio_pasaje|floatformat:2 }}</div>
+                        <span class="pub-pill {% if item.disponibles == 0 %}is-empty{% elif item.disponibles <= 5 %}is-low{% else %}is-ok{% endif %}">
+                            <span class="pub-live-dot" aria-hidden="true"></span>
+                            {{ item.disponibles }} / {{ item.total }} libres
+                        </span>
+                    </div>
+                    <a href="{% url 'venta_online:detalle_salida' item.salida.id %}" class="btn btn-primary btn-sm px-3">
+                        Elegir asiento <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+        <div class="pub-icon-tile"><i class="bi bi-calendar-x"></i></div>
+        <h5 class="fw-bold">No encontramos salidas disponibles</h5>
+        <p class="text-muted mb-4">
+            Prueba con otra fecha, otro origen/destino o consulta todas las próximas salidas.
+        </p>
+        <a href="{% url 'venta_online:salidas' %}" class="btn btn-outline-primary px-4">
+            Ver todas las salidas
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

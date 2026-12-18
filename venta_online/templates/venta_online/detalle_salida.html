@@ -1,0 +1,161 @@
+{% extends 'base_public.html' %}
+{% block title %}Elige tu asiento - {{ salida.ruta }} - VentoSur{% endblock %}
+
+{% block content %}
+<div class="pub-page-head d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="pub-breadcrumb"><i class="bi bi-grid-3x3-gap"></i> Paso 1 de 3 &middot; Selección de asiento</span>
+        <h3>Elige tu asiento</h3>
+        <p>{{ salida.ruta }} &middot; {{ salida.fecha_hora_salida|date:"d/m/Y H:i" }}</p>
+    </div>
+    <a href="{% url 'venta_online:salidas' %}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-arrow-left"></i> Cambiar salida
+    </a>
+</div>
+
+<div class="pub-progress">
+    <span class="pub-progress-step is-active"><i class="bi bi-1-circle-fill"></i> Elegir asiento</span>
+    <span class="pub-progress-sep"></span>
+    <span class="pub-progress-step"><i class="bi bi-2-circle"></i> Datos del pasajero</span>
+    <span class="pub-progress-sep"></span>
+    <span class="pub-progress-step"><i class="bi bi-3-circle"></i> Confirmación y QR</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pub-summary-sticky">
+        <div class="card shadow-sm pub-summary-card mb-3">
+            <div class="pub-summary-route">
+                <span class="pub-summary-kicker">Detalle del viaje</span>
+                <h5>{{ salida.ruta.origen.ciudad }} → {{ salida.ruta.destino.ciudad }}</h5>
+                <p>{{ salida.ruta }}</p>
+            </div>
+            <div class="card-body p-4">
+                <ul class="pub-detail-list">
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-calendar-event"></i></span>
+                        <div>
+                            <strong>Salida</strong>
+                            {{ salida.fecha_hora_salida|date:"d/m/Y H:i" }}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-bus-front"></i></span>
+                        <div>
+                            <strong>Bus</strong>
+                            {{ salida.bus.modelo }} ({{ salida.bus.placa }})
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-hourglass-split"></i></span>
+                        <div>
+                            <strong>Duración</strong>
+                            {{ salida.ruta.duracion_horas }} horas
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-geo-alt"></i></span>
+                        <div>
+                            <strong>Embarque</strong>
+                            {{ salida.ruta.origen.nombre }}, {{ salida.ruta.origen.direccion }}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-geo"></i></span>
+                        <div>
+                            <strong>Llegada</strong>
+                            {{ salida.ruta.destino.nombre }}, {{ salida.ruta.destino.direccion }}
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="pub-price-row mb-2">
+                    <span class="text-muted small fw-semibold">Precio por asiento</span>
+                    <span class="pub-price-total">S/ {{ precio|floatformat:2 }}</span>
+                </div>
+                <div class="pub-price-row">
+                    <span class="text-muted small fw-semibold">Asientos libres</span>
+                    <span class="pub-pill {% if disponibles == 0 %}is-empty{% elif disponibles <= 5 %}is-low{% else %}is-ok{% endif %}">
+                        {{ disponibles }} de {{ total_asientos }}
+                    </span>
+                </div>
+                <hr>
+                <p class="small text-muted mb-0">
+                    <i class="bi bi-clock text-primary"></i> Al reservar, el asiento queda bloqueado a tu nombre por
+                    <strong>{{ minutos_reserva }} minutos</strong>. Luego confirma el pago en taquilla con tu código.
+                </p>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-0">Croquis del bus</h5>
+                        <small class="text-muted">Toca un asiento verde disponible para reservarlo</small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 small">
+                        <span class="leyenda"><span class="leyenda-box leyenda-libre"></span> Libre</span>
+                        <span class="leyenda"><span class="leyenda-box leyenda-ocupado"></span> Ocupado</span>
+                    </div>
+                </div>
+
+                <div class="croquis-bus mx-auto">
+                    <div class="croquis-frente">
+                        <i class="bi bi-bus-front-fill"></i> Frente del bus
+                    </div>
+                    {% for fila in filas %}
+                    <div class="croquis-fila">
+                        <div class="croquis-lado">
+                            {% for item in fila.izquierda %}
+                                {% if item.estado == 'LIBRE' %}
+                                <a href="{% url 'venta_online:reservar' salida.id %}?asiento={{ item.asiento.id }}"
+                                   class="asiento asiento-libre" title="Asiento {{ item.asiento.numero }} libre">
+                                    {{ item.asiento.numero }}
+                                </a>
+                                {% else %}
+                                <span class="asiento asiento-ocupado" title="Asiento {{ item.asiento.numero }} ocupado">
+                                    {{ item.asiento.numero }}
+                                </span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="croquis-pasillo" aria-hidden="true"></div>
+                        <div class="croquis-lado">
+                            {% for item in fila.derecha %}
+                                {% if item.estado == 'LIBRE' %}
+                                <a href="{% url 'venta_online:reservar' salida.id %}?asiento={{ item.asiento.id }}"
+                                   class="asiento asiento-libre" title="Asiento {{ item.asiento.numero }} libre">
+                                    {{ item.asiento.numero }}
+                                </a>
+                                {% else %}
+                                <span class="asiento asiento-ocupado" title="Asiento {{ item.asiento.numero }} ocupado">
+                                    {{ item.asiento.numero }}
+                                </span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if disponibles == 0 %}
+                <div class="alert alert-warning mt-4 mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Esta salida ya no tiene asientos disponibles.
+                </div>
+                {% else %}
+                <p class="text-center text-muted small mt-4 mb-0">
+                    <i class="bi bi-hand-index text-primary"></i> Haz clic en un asiento libre para continuar con tu reserva.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

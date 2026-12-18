@@ -1,0 +1,295 @@
+{% extends 'base_public.html' %}
+{% block title %}Reserva {{ pasaje.codigo }} - VentoSur{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        {% if pasaje.estado == 'RESERVADO' or pasaje.estado == 'VENDIDO' %}
+        <div class="pub-progress">
+            <span class="pub-progress-step is-done"><i class="bi bi-check-circle-fill"></i> Asiento elegido</span>
+            <span class="pub-progress-sep"></span>
+            <span class="pub-progress-step is-done"><i class="bi bi-check-circle-fill"></i> Datos del pasajero</span>
+            <span class="pub-progress-sep"></span>
+            <span class="pub-progress-step {% if pasaje.estado == 'VENDIDO' %}is-done{% else %}is-active{% endif %}">
+                <i class="bi {% if pasaje.estado == 'VENDIDO' %}bi-check-circle-fill{% else %}bi-3-circle-fill{% endif %}"></i>
+                Confirmación y QR
+            </span>
+        </div>
+        {% endif %}
+        {% if pasaje.estado == 'VENDIDO' %}
+        <div class="pub-status-banner is-success">
+            <span class="pub-status-icon"><i class="bi bi-check-circle-fill"></i></span>
+            <div>
+                <strong class="d-block">¡Boleto confirmado!</strong>
+                {% if pago_aprobado %}Pago en línea aprobado.{% else %}Tu pago fue registrado.{% endif %}
+                Presenta este boleto al abordar.
+            </div>
+        </div>
+        {% elif pasaje.estado == 'RESERVADO' %}
+        <div class="pub-status-banner is-success">
+            <span class="pub-status-icon"><i class="bi bi-check-circle-fill"></i></span>
+            <div>
+                <strong class="d-block">¡Reserva registrada!</strong>
+                {% if PAGOS_ONLINE_DISPONIBLES %}Paga en línea ahora o confirma en taquilla{% else %}Confirma el pago en taquilla{% endif %}
+                antes de que venza tu reserva.
+            </div>
+        </div>
+        {% elif pasaje.estado == 'ANULADO' %}
+        <div class="pub-status-banner is-warning">
+            <span class="pub-status-icon"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div>
+                <strong class="d-block">Reserva vencida o anulada.</strong>
+                El asiento fue liberado. Puedes volver a reservar si aún hay disponibilidad.
+            </div>
+        </div>
+        {% else %}
+        <div class="pub-status-banner is-muted">
+            <span class="pub-status-icon"><i class="bi bi-info-circle-fill"></i></span>
+            <div>
+                Esta reserva fue postergada a otra salida. Consulta en taquilla para más detalles.
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm pub-ticket-card mb-4">
+            <div class="card-body">
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-7">
+                        <span class="d-block text-muted small fw-bold text-uppercase mb-1">Código de reserva</span>
+                        <div class="codigo-reserva mb-3">{{ pasaje.codigo }}</div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge
+                                {% if pasaje.estado == 'VENDIDO' %}bg-success
+                                {% elif pasaje.estado == 'RESERVADO' %}bg-warning text-dark
+                                {% elif pasaje.estado == 'ANULADO' %}bg-danger
+                                {% else %}bg-secondary{% endif %} fs-6 px-3 py-2">
+                                {{ pasaje.get_estado_display }}
+                            </span>
+                            {% if pasaje.estado == 'RESERVADO' %}
+                            <span class="badge bg-dark fs-6 px-3 py-2">
+                                Vence en <span id="contador-reserva" data-segundos="{{ segundos_restantes }}">--:--</span>
+                            </span>
+                            {% endif %}
+                            {% if pago_aprobado %}
+                            <span class="badge bg-success fs-6 px-3 py-2">
+                                <i class="bi bi-credit-card-2-front"></i> Pagado en línea
+                            </span>
+                            {% elif ultimo_pago and ultimo_pago.estado == 'PENDIENTE' %}
+                            <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                                <i class="bi bi-hourglass-split"></i> Pago en línea pendiente
+                            </span>
+                            {% elif ultimo_pago and ultimo_pago.estado == 'RECHAZADO' %}
+                            <span class="badge bg-danger fs-6 px-3 py-2">
+                                <i class="bi bi-x-octagon"></i> Pago en línea rechazado
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <h4 class="fw-bold mb-1">{{ pasaje.salida.ruta }}</h4>
+                        <p class="text-muted mb-3">{{ pasaje.salida.fecha_hora_salida|date:"l d \d\e F \d\e Y, H:i" }}</p>
+
+                        <ul class="pub-detail-list">
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-person"></i></span>
+                                <div><strong>Pasajero</strong> {{ pasaje.pasajero_nombre }}</div>
+                            </li>
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-person-vcard"></i></span>
+                                <div><strong>DNI</strong> {{ dni_mask }}</div>
+                            </li>
+                            {% if telefono_mask %}
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-telephone"></i></span>
+                                <div><strong>Teléfono</strong> {{ telefono_mask }}</div>
+                            </li>
+                            {% endif %}
+                            {% if email_mask %}
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-envelope"></i></span>
+                                <div><strong>Correo</strong> {{ email_mask }}</div>
+                            </li>
+                            {% endif %}
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-grid-3x3-gap"></i></span>
+                                <div><strong>Asiento</strong> N° {{ pasaje.asiento.numero }} ({{ pasaje.salida.bus.modelo }}, {{ pasaje.salida.bus.placa }})</div>
+                            </li>
+                            <li>
+                                <span class="pub-detail-icon"><i class="bi bi-cash-coin"></i></span>
+                                <div><strong>Precio</strong> S/ {{ pasaje.precio|floatformat:2 }}</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        {% if qr_svg %}
+                        <div class="qr-box mb-3">
+                            {{ qr_svg|safe }}
+                        </div>
+                        <p class="small text-muted mb-0">
+                            {% if pasaje.estado == 'VENDIDO' %}
+                            Muestra este QR y tu DNI al abordar o al recoger tu boleto.
+                            {% else %}
+                            Escanea o muestra este QR en taquilla para confirmar tu reserva.
+                            {% endif %}
+                        </p>
+                        {% else %}
+                        <div class="pub-icon-tile"><i class="bi bi-qr-code"></i></div>
+                        <p class="small text-muted mb-0">Sin QR disponible para reservas vencidas.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                {% if pasaje.estado == 'RESERVADO' %}
+                {% if ultimo_pago and ultimo_pago.estado == 'RECHAZADO' %}
+                <div class="alert alert-danger small mb-3">
+                    <i class="bi bi-x-octagon"></i>
+                    Tu último pago en línea fue rechazado. Puedes intentarlo nuevamente o pagar en taquilla.
+                </div>
+                {% elif ultimo_pago and ultimo_pago.estado == 'CANCELADO' %}
+                <div class="alert alert-warning small mb-3">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    No se pudo completar el último intento de pago. Inténtalo nuevamente o paga en taquilla.
+                </div>
+                {% endif %}
+
+                {% if PAGOS_ONLINE_DISPONIBLES %}
+                <div class="pago-panel p-3 p-md-4 mb-4">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <h6 class="fw-bold mb-1"><i class="bi bi-credit-card text-primary"></i> Confirma ahora pagando en línea</h6>
+                            <p class="small text-muted mb-0">
+                                Paga <strong>S/ {{ pasaje.precio|floatformat:2 }}</strong> de forma segura y tu boleto
+                                quedará confirmado al instante.
+                                {% if PAGOS_PROVIDER == 'mercadopago' %}
+                                Serás redirigido a Mercado Pago.
+                                {% elif PAGOS_PROVIDER == 'simulado' %}
+                                <span class="text-warning-emphasis fw-semibold">Pasarela en modo de pruebas.</span>
+                                {% endif %}
+                                También puedes pagar en taquilla dentro de los {{ minutos_reserva }} minutos.
+                            </p>
+                        </div>
+                        <div class="col-md-4 d-grid gap-2">
+                            {% if ultimo_pago and ultimo_pago.estado == 'PENDIENTE' and ultimo_pago.checkout_url %}
+                            <a href="{{ ultimo_pago.checkout_url }}" class="btn btn-primary">
+                                <i class="bi bi-credit-card"></i> Continuar pago pendiente
+                            </a>
+                            {% endif %}
+                            <form method="post" action="{% url 'pagos:iniciar' pasaje.codigo %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn {% if ultimo_pago and ultimo_pago.estado == 'PENDIENTE' and ultimo_pago.checkout_url %}btn-outline-primary btn-sm w-100{% else %}btn-primary btn-lg w-100{% endif %}">
+                                    <i class="bi bi-shield-lock"></i>
+                                    {% if ultimo_pago and ultimo_pago.estado == 'PENDIENTE' and ultimo_pago.checkout_url %}Iniciar nuevo pago{% else %}Pagar S/ {{ pasaje.precio|floatformat:2 }} en línea{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-8">
+                        <h6 class="fw-bold mb-1"><i class="bi bi-info-circle text-primary"></i> ¿Qué hago ahora?</h6>
+                        <p class="small text-muted mb-0">
+                            Acércate a la agencia <strong>{{ pasaje.salida.ruta.origen.nombre }}</strong>
+                            ({{ pasaje.salida.ruta.origen.direccion }}) y presenta tu código o QR.
+                            El pago debe realizarse dentro de los {{ minutos_reserva }} minutos posteriores a la reserva.
+                        </p>
+                    </div>
+                    <div class="col-md-4 d-grid gap-2">
+                        <a href="{% url 'venta_online:ticket' pasaje.codigo %}" class="btn btn-outline-primary" target="_blank" rel="noopener">
+                            <i class="bi bi-printer"></i> Imprimir reserva
+                        </a>
+                    </div>
+                </div>
+                {% elif pasaje.estado == 'VENDIDO' %}
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-8">
+                        <h6 class="fw-bold mb-1"><i class="bi bi-check2-circle text-success"></i> Boleto listo para abordar</h6>
+                        <p class="small text-muted mb-0">
+                            Preséntate en <strong>{{ pasaje.salida.ruta.origen.nombre }}</strong>
+                            ({{ pasaje.salida.ruta.origen.direccion }}) con tu DNI y este boleto.
+                            {% if pago_aprobado %}
+                            <br><span class="text-success fw-semibold">
+                                <i class="bi bi-credit-card-2-front"></i>
+                                Pago en línea aprobado con {{ pago_aprobado.get_proveedor_display }}
+                                (ref. {{ pago_aprobado.referencia }}).
+                            </span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4 d-grid gap-2">
+                        <a href="{% url 'venta_online:descargar_pdf' pasaje.codigo %}" class="btn btn-primary">
+                            <i class="bi bi-file-earmark-pdf"></i> Descargar boleto PDF
+                        </a>
+                        <a href="{% url 'venta_online:ticket' pasaje.codigo %}" class="btn btn-outline-primary" target="_blank" rel="noopener">
+                            <i class="bi bi-printer"></i> Imprimir
+                        </a>
+                    </div>
+                </div>
+                {% elif pasaje.estado == 'ANULADO' %}
+                {% if ultimo_pago and ultimo_pago.estado == 'REEMBOLSO_PENDIENTE' %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-diamond"></i>
+                    Recibimos un pago en línea (ref. {{ ultimo_pago.referencia }}) cuando la reserva ya no estaba vigente.
+                    Acércate a la agencia o comunícate para coordinar el reembolso o reagendamiento.
+                </div>
+                {% elif pago_aprobado %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-diamond"></i>
+                    Este boleto tenía un pago en línea aprobado (ref. {{ pago_aprobado.referencia }}).
+                    Acércate a la agencia para coordinar el reembolso o reagendamiento.
+                </div>
+                {% endif %}
+                <div class="text-center">
+                    <a href="{% url 'venta_online:salidas' %}" class="btn btn-primary px-4">
+                        <i class="bi bi-search"></i> Buscar otra salida
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4 pub-confirm-actions">
+            <a href="{% url 'venta_online:inicio' %}" class="btn btn-outline-secondary px-3">
+                <i class="bi bi-house"></i> Volver al inicio
+            </a>
+            <a href="{% url 'venta_online:consulta' %}" class="btn btn-outline-secondary px-3">
+                <i class="bi bi-search"></i> Consultar otra reserva
+            </a>
+            {% if puede_verificar_abordaje %}
+                {% if pasaje.estado == 'VENDIDO' or pasaje.estado == 'RESERVADO' %}
+                <a href="{% url 'pasajes:abordaje_pasaje' pasaje.id %}" class="btn btn-outline-dark px-3">
+                    <i class="bi bi-qr-code-scan"></i> Verificar abordaje (staff)
+                </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if pasaje.estado == 'RESERVADO' %}
+<script>
+    (function () {
+        var el = document.getElementById('contador-reserva');
+        if (!el) return;
+        var restantes = parseInt(el.dataset.segundos || '0', 10);
+        function pintar() {
+            if (restantes <= 0) {
+                el.textContent = '00:00';
+                return;
+            }
+            var m = Math.floor(restantes / 60);
+            var s = restantes % 60;
+            el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            restantes -= 1;
+        }
+        pintar();
+        setInterval(pintar, 1000);
+    })();
+</script>
+{% endif %}
+{% endblock %}

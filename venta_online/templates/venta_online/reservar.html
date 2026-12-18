@@ -1,0 +1,168 @@
+{% extends 'base_public.html' %}
+{% block title %}Confirmar reserva - VentoSur{% endblock %}
+
+{% block content %}
+<div class="pub-page-head d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="pub-breadcrumb"><i class="bi bi-person-vcard"></i> Paso 2 de 3 &middot; Registro</span>
+        <h3>Datos del pasajero</h3>
+        <p>Completa tus datos para reservar el asiento {{ asiento.numero }}.</p>
+    </div>
+    <a href="{% url 'venta_online:detalle_salida' salida.id %}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-arrow-left"></i> Elegir otro asiento
+    </a>
+</div>
+
+<div class="pub-progress">
+    <span class="pub-progress-step is-done"><i class="bi bi-check-circle-fill"></i> Asiento {{ asiento.numero }} elegido</span>
+    <span class="pub-progress-sep"></span>
+    <span class="pub-progress-step is-active"><i class="bi bi-2-circle-fill"></i> Datos del pasajero</span>
+    <span class="pub-progress-sep"></span>
+    <span class="pub-progress-step"><i class="bi bi-3-circle"></i> Confirmación y QR</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm pub-summary-card pub-summary-sticky">
+            <div class="pub-summary-route">
+                <span class="pub-summary-kicker">Resumen de tu reserva</span>
+                <h5>{{ salida.ruta }}</h5>
+                <p>{{ salida.fecha_hora_salida|date:"d/m/Y H:i" }}</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                    <span class="asiento-resumen">{{ asiento.numero }}</span>
+                    <div>
+                        <div class="fw-bold fs-6">Asiento {{ asiento.numero }}</div>
+                        <small class="text-muted">{{ salida.bus.modelo }} ({{ salida.bus.placa }})</small>
+                    </div>
+                </div>
+                <ul class="pub-detail-list mb-3">
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-signpost"></i></span>
+                        <div>
+                            <strong>Ruta</strong>
+                            {{ salida.ruta }}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-calendar-event"></i></span>
+                        <div>
+                            <strong>Salida</strong>
+                            {{ salida.fecha_hora_salida|date:"d/m/Y H:i" }}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-geo-alt"></i></span>
+                        <div>
+                            <strong>Embarque</strong>
+                            {{ salida.ruta.origen.nombre }}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="pub-detail-icon"><i class="bi bi-geo"></i></span>
+                        <div>
+                            <strong>Llegada</strong>
+                            {{ salida.ruta.destino.nombre }}
+                        </div>
+                    </li>
+                </ul>
+                <div class="pub-price-row pt-2 border-top">
+                    <span class="text-muted small fw-semibold">
+                        {% if PAGOS_ONLINE_DISPONIBLES %}Total a pagar{% else %}Total a pagar en taquilla{% endif %}
+                    </span>
+                    <span class="pub-price-total">S/ {{ precio|floatformat:2 }}</span>
+                </div>
+                <div class="alert alert-info small mt-3 mb-0">
+                    <i class="bi bi-clock-history"></i>
+                    La reserva mantiene tu asiento por <strong>{{ minutos_reserva }} minutos</strong>.
+                    Si no confirmas el pago en ese plazo, el asiento se libera automáticamente.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm pub-form-card">
+            <div class="card-body p-4 p-lg-5">
+                <form method="post" action="{% url 'venta_online:reservar' salida.id %}?asiento={{ asiento.id }}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="asiento_id" value="{{ asiento.id }}">
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="pub-form-section-title">
+                        <i class="bi bi-person-badge"></i> Identificación del pasajero
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.pasajero_nombre.id_for_label }}">
+                            {{ form.pasajero_nombre.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.pasajero_nombre }}
+                        {% for error in form.pasajero_nombre.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.pasajero_dni.id_for_label }}">
+                                {{ form.pasajero_dni.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.pasajero_dni }}
+                            {% for error in form.pasajero_dni.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.pasajero_telefono.id_for_label }}">
+                                {{ form.pasajero_telefono.label }}
+                            </label>
+                            {{ form.pasajero_telefono }}
+                            {% for error in form.pasajero_telefono.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4 mt-3">
+                        <label class="form-label" for="{{ form.pasajero_email.id_for_label }}">
+                            {{ form.pasajero_email.label }}
+                        </label>
+                        {{ form.pasajero_email }}
+                        {% for error in form.pasajero_email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        <div class="form-text">Lo usaremos para enviarte tu código de reserva cuando activemos las notificaciones.</div>
+                    </div>
+
+                    <div class="d-none" aria-hidden="true">
+                        <label for="{{ form.website.id_for_label }}">No completar</label>
+                        {{ form.website }}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.acepta_terminos }}
+                        <label class="form-check-label" for="{{ form.acepta_terminos.id_for_label }}">
+                            {{ form.acepta_terminos.label }}
+                        </label>
+                        {% for error in form.acepta_terminos.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="alert alert-light border small mb-4">
+                        <strong>Condiciones de la reserva:</strong> el asiento se mantiene reservado por
+                        {{ minutos_reserva }} minutos. El pago se realiza en línea o en la agencia de origen presentando el
+                        código de reserva o el QR. Los datos personales se usan únicamente para gestionar tu viaje.
+                    </div>
+
+                    <div class="d-grid d-sm-flex gap-2 justify-content-end">
+                        <a href="{% url 'venta_online:detalle_salida' salida.id %}" class="btn btn-outline-secondary px-4">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg px-4">
+                            <i class="bi bi-bookmark-plus"></i> Reservar asiento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

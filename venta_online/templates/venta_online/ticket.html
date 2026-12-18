@@ -1,0 +1,380 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boleto {{ pasaje.codigo }} - VentoSur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --tk-ink: #0b1f3a;
+            --tk-navy: #0b2545;
+            --tk-blue: #1d4ed8;
+            --tk-muted: #64748b;
+            --tk-border: #dce6f4;
+        }
+        body {
+            background:
+                radial-gradient(900px 380px at 100% -60px, rgba(56, 189, 248, 0.12), transparent 65%),
+                radial-gradient(700px 340px at -10% 10%, rgba(37, 99, 235, 0.08), transparent 60%),
+                #f3f6fb;
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            color: var(--tk-ink);
+            padding: 24px 16px 40px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .acciones {
+            max-width: 780px;
+            margin: 0 auto 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        .acciones .btn {
+            border-radius: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.95rem;
+        }
+        .acciones .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            border: 0;
+        }
+        .acciones .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border: 0;
+        }
+        .ticket {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(15, 42, 82, 0.08);
+            box-shadow: 0 22px 48px rgba(8, 26, 51, 0.14);
+            position: relative;
+        }
+        .ticket-accent {
+            height: 5px;
+            background: linear-gradient(90deg, #fbbf24, #f97316 40%, #38bdf8);
+        }
+        .ticket-header {
+            background:
+                radial-gradient(360px 200px at 100% 0%, rgba(56, 189, 248, 0.28), transparent 62%),
+                linear-gradient(120deg, #071a36 0%, #0d2f63 58%, #1d4ed8 135%);
+            color: #fff;
+            padding: 24px 30px;
+        }
+        .ticket-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .ticket-brand-mark {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 0.9rem;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            color: #251400;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .ticket-brand-name {
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+        .ticket-brand-sub {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(226, 238, 255, 0.72);
+            margin-top: 0.2rem;
+        }
+        .ticket-codigo-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #bae6fd;
+        }
+        .ticket-codigo {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            line-height: 1.1;
+        }
+        .ticket-body {
+            padding: 26px 30px;
+        }
+        .ticket-route-banner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px dashed var(--tk-border);
+        }
+        .ticket-route-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--tk-navy);
+        }
+        .ticket-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.42rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+        .ticket-status.is-vendido { background: #ecfdf5; color: #047857; }
+        .ticket-status.is-reservado { background: #fffbeb; color: #b45309; }
+        .ticket-status.is-anulado { background: #fef2f2; color: #b91c1c; }
+        .ticket-status.is-otro { background: #f1f5f9; color: #475569; }
+        .ticket-dato {
+            margin-bottom: 14px;
+        }
+        .ticket-dato span {
+            color: var(--tk-muted);
+            font-size: 0.7rem;
+            font-weight: 800;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 2px;
+        }
+        .ticket-dato strong {
+            font-size: 0.96rem;
+            color: #0f172a;
+        }
+        .ticket-qr-col {
+            border-left: 1px dashed var(--tk-border);
+        }
+        @media (max-width: 767.98px) {
+            .ticket-qr-col {
+                border-left: 0;
+                border-top: 1px dashed var(--tk-border);
+                padding-top: 20px;
+            }
+        }
+        .ticket-qr {
+            width: 196px;
+            height: 196px;
+            padding: 10px;
+            border-radius: 18px;
+            background: #fff;
+            border: 1px solid #dbe7f7;
+            box-shadow: 0 0 0 6px #f4f8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ticket-qr svg {
+            width: 100%;
+            height: 100%;
+        }
+        .ticket-qr-empty {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 10px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: #f1f5f9;
+            color: #94a3b8;
+            font-size: 2.5rem;
+        }
+        .ticket-footer {
+            background: #f8fafd;
+            border-top: 1px dashed var(--tk-border);
+            padding: 16px 30px;
+            font-size: 0.8rem;
+            color: var(--tk-muted);
+        }
+        .ticket-anulado {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .ticket-anulado span {
+            border: 6px solid rgba(185, 28, 28, 0.55);
+            color: rgba(185, 28, 28, 0.72);
+            background: rgba(255, 255, 255, 0.82);
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            padding: 8px 34px;
+            transform: rotate(-16deg);
+            border-radius: 14px;
+        }
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .ticket {
+                box-shadow: none;
+                margin: 0 auto;
+                border: 1px solid #cbd5e1;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .ticket-header,
+            .ticket-accent,
+            .ticket-brand-mark,
+            .ticket-status,
+            .ticket-footer {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .acciones {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="acciones">
+        <a href="{% url 'venta_online:detalle_reserva' pasaje.codigo %}" class="btn btn-outline-secondary btn-sm bg-white">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        {% if pasaje.estado == 'VENDIDO' %}
+        <a href="{% url 'venta_online:descargar_pdf' pasaje.codigo %}" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+    </div>
+
+    <div class="ticket">
+        {% if pasaje.estado == 'ANULADO' %}
+        <div class="ticket-anulado"><span>ANULADO</span></div>
+        {% endif %}
+        <div class="ticket-accent"></div>
+        <div class="ticket-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="ticket-brand">
+                <span class="ticket-brand-mark"><i class="bi bi-bus-front-fill"></i></span>
+                <div>
+                    <div class="ticket-brand-name">VentoSur</div>
+                    <div class="ticket-brand-sub">Transporte Interprovincial</div>
+                </div>
+            </div>
+            <div class="text-sm-end">
+                <div class="ticket-codigo-label">Código de boleto</div>
+                <div class="ticket-codigo">{{ pasaje.codigo }}</div>
+            </div>
+        </div>
+
+        <div class="ticket-body">
+            <div class="ticket-route-banner">
+                <div>
+                    <div class="ticket-route-title">{{ pasaje.salida.ruta.origen.ciudad }} → {{ pasaje.salida.ruta.destino.ciudad }}</div>
+                    <div class="small text-muted">{{ pasaje.salida.ruta }}</div>
+                </div>
+                <span class="ticket-status {% if pasaje.estado == 'VENDIDO' %}is-vendido{% elif pasaje.estado == 'RESERVADO' %}is-reservado{% elif pasaje.estado == 'ANULADO' %}is-anulado{% else %}is-otro{% endif %}">
+                    <i class="bi bi-circle-fill" style="font-size: 0.45rem;"></i>
+                    {{ pasaje.get_estado_display }}
+                </span>
+            </div>
+
+            <div class="row g-4 align-items-center">
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-6 ticket-dato">
+                            <span>Fecha y hora de salida</span>
+                            <strong>{{ pasaje.salida.fecha_hora_salida|date:"d/m/Y H:i" }}</strong>
+                        </div>
+                        <div class="col-6 ticket-dato">
+                            <span>Asiento</span>
+                            <strong>N° {{ pasaje.asiento.numero }}</strong>
+                        </div>
+                        <div class="col-6 ticket-dato">
+                            <span>Pasajero</span>
+                            <strong>{{ pasaje.pasajero_nombre }}</strong>
+                        </div>
+                        <div class="col-6 ticket-dato">
+                            <span>DNI</span>
+                            <strong>{{ dni_mask }}</strong>
+                        </div>
+                        <div class="col-6 ticket-dato">
+                            <span>Bus</span>
+                            <strong>{{ pasaje.salida.bus.modelo }} ({{ pasaje.salida.bus.placa }})</strong>
+                        </div>
+                        <div class="col-6 ticket-dato">
+                            <span>Precio</span>
+                            <strong>S/ {{ pasaje.precio|floatformat:2 }}</strong>
+                        </div>
+                        <div class="col-6 ticket-dato mb-0">
+                            <span>Embarque</span>
+                            <strong>{{ pasaje.salida.ruta.origen.nombre }}</strong>
+                            <div class="small text-muted">{{ pasaje.salida.ruta.origen.direccion }}</div>
+                        </div>
+                        <div class="col-6 ticket-dato mb-0">
+                            <span>Llegada</span>
+                            <strong>{{ pasaje.salida.ruta.destino.nombre }}</strong>
+                            {% if pago_aprobado %}
+                            <div class="small text-success fw-semibold mt-1">Pagado en línea ({{ pago_aprobado.get_proveedor_display }})</div>
+                            {% else %}
+                            <div class="small text-muted">{{ pasaje.salida.ruta.destino.direccion }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center ticket-qr-col">
+                    {% if qr_svg %}
+                    <div class="ticket-qr mx-auto">{{ qr_svg|safe }}</div>
+                    <div class="small text-muted mt-2">
+                        {% if pasaje.estado == 'VENDIDO' %}
+                        Presenta este QR y tu DNI al abordar
+                        {% else %}
+                        Muestra este QR en taquilla
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="ticket-qr-empty"><i class="bi bi-qr-code"></i></div>
+                    <div class="small text-muted">Reserva no vigente</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="ticket-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                {% if pasaje.estado == 'RESERVADO' %}
+                <strong>Reserva válida por {{ minutos_reserva }} minutos.</strong>
+                Confirma el pago en la agencia de origen antes del vencimiento; de lo contrario el asiento será liberado.
+                {% elif pasaje.estado == 'VENDIDO' %}
+                <strong>Boleto confirmado.</strong> Preséntate en la agencia con tu DNI y este documento.
+                {% else %}
+                Esta reserva no se encuentra vigente. Consulta en taquilla para más información.
+                {% endif %}
+            </div>
+            <div class="text-nowrap">VentoSur &mdash; Venta online</div>
+        </div>
+    </div>
+</body>
+</html>
