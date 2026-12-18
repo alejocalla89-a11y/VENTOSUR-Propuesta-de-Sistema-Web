@@ -1,0 +1,131 @@
+{% extends 'flota/base_flota.html' %}
+
+{% block page_title %}Conductores{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'flota:crear_conductor' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Nuevo Conductor
+</a>
+{% endblock %}
+
+{% block flota_content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="DNI, nombre, licencia...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Estado</label>
+                <select name="activo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="true" {% if activo == 'true' %}selected{% endif %}>Activos</option>
+                    <option value="false" {% if activo == 'false' %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">Filtrar</button>
+                {% if query or activo %}
+                <a href="{% url 'flota:lista_conductores' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>DNI</th>
+                        <th>Nombres</th>
+                        <th>Licencia</th>
+                        <th>Teléfono</th>
+                        <th>Salidas (Total/Programadas)</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cond in page_obj %}
+                    <tr>
+                        <td class="font-monospace">{{ cond.dni }}</td>
+                        <td class="fw-bold">{{ cond.nombres }}</td>
+                        <td class="font-monospace">{{ cond.licencia }}</td>
+                        <td>{{ cond.telefono|default:"-" }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ cond.salidas_count }}</span> /
+                            <span class="badge bg-primary">{{ cond.salidas_programadas }}</span>
+                        </td>
+                        <td>
+                            {% if cond.activo %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'flota:editar_conductor' cond.id %}" 
+                                   class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" 
+                                        class="btn btn-outline-{% if cond.activo %}warning{% else %}success{% endif %}"
+                                        onclick="toggleConductor({{ cond.id }}, {{ cond.activo|yesno:'true,false' }})"
+                                        title="{% if cond.activo %}Desactivar{% else %}Activar{% endif %}">
+                                    <i class="bi bi-{% if cond.activo %}pause{% else %}play{% endif %}"></i>
+                                </button>
+                                {% if not cond.salidas_count %}
+                                <a href="{% url 'flota:eliminar_conductor' cond.id %}" 
+                                   class="btn btn-outline-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No hay conductores registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if page_obj.has_other_pages %}
+        <nav class="px-3 py-2">
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1&q={{ query }}&activo={{ activo }}">&laquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&activo={{ activo }}">Ant</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&activo={{ activo }}">Sig</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&q={{ query }}&activo={{ activo }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4 text-muted">No hay conductores registrados.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleConductor(id, actual) {
+    if (confirm(`¿${actual ? 'Desactivar' : 'Activar'} este conductor?`)) {
+        fetch(`{% url 'flota:toggle_conductor' 0 %}`.replace('0', id), {
+            method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json'}
+        }).then(r => r.json()).then(d => d.success ? location.reload() : alert(d.mensaje));
+    }
+}
+</script>
+{% endblock %}

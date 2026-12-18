@@ -1,0 +1,79 @@
+{% extends 'flota/base_flota.html' %}
+
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'flota:lista_salidas' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block flota_content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">{{ titulo }}</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.ruta.id_for_label }}" class="form-label">{{ form.ruta.label }}</label>
+                    {{ form.ruta }}
+                    {% if form.ruta.errors %}<div class="text-danger small">{{ form.ruta.errors }}</div>{% endif %}
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="{{ form.fecha_hora_salida.id_for_label }}" class="form-label">{{ form.fecha_hora_salida.label }}</label>
+                    {{ form.fecha_hora_salida }}
+                    {% if form.fecha_hora_salida.errors %}<div class="text-danger small">{{ form.fecha_hora_salida.errors }}</div>{% endif %}
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="{{ form.bus.id_for_label }}" class="form-label">{{ form.bus.label }}</label>
+                    {{ form.bus }}
+                    {% if form.bus.errors %}<div class="text-danger small">{{ form.bus.errors }}</div>{% endif %}
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="{{ form.conductor.id_for_label }}" class="form-label">{{ form.conductor.label }}</label>
+                    {{ form.conductor }}
+                    {% if form.conductor.errors %}<div class="text-danger small">{{ form.conductor.errors }}</div>{% endif %}
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="{{ form.estado.id_for_label }}" class="form-label">{{ form.estado.label }}</label>
+                    {{ form.estado }}
+                    {% if form.estado.errors %}<div class="text-danger small">{{ form.estado.errors }}</div>{% endif %}
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="form-check form-switch mt-4">
+                        {{ form.activo }}
+                        <label class="form-check-label" for="{{ form.activo.id_for_label }}">{{ form.activo.label }}</label>
+                    </div>
+                    {% if form.activo.errors %}<div class="text-danger small">{{ form.activo.errors }}</div>{% endif %}
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ accion }}
+                </button>
+                <a href="{% url 'flota:lista_salidas' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'flota/base_flota.html' %}
+
+{% block page_title %}Croquis: {{ bus.placa }}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'flota:lista_buses' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+<a href="{% url 'flota:editar_bus' bus.id %}" class="btn btn-outline-primary">
+    <i class="bi bi-pencil"></i> Editar
+</a>
+{% endblock %}
+
+{% block flota_content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Croquis de Asientos - {{ bus.placa }} ({{ bus.modelo }})</span>
+                <div class="small">
+                    <span class="badge bg-success">Libre</span>
+                    <span class="badge bg-secondary">Ocupado</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3 py-1 bg-light border rounded small fw-bold text-muted">FRENTE DEL BUS (CONDUCTOR)</div>
+                
+                {% for num_fila, asientos_fila in filas.items %}
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                    {% for asiento in asientos_fila %}
+                        {% if forloop.counter == 3 %}
+                            <div style="width: 30px;"></div>
+                        {% endif %}
+                        <div class="asiento-btn {% if asiento.ocupado %}ocupado{% else %}libre{% endif %}"
+                             style="width: 58px; height: 58px; display: flex; align-items: center; justify-content: center;"
+                             title="Asiento {{ asiento.numero }} (Fila {{ asiento.fila }}, Col {{ asiento.columna }})">
+                            {{ asiento.numero }}
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Información del Bus</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Placa</dt>
+                    <dd class="col-sm-8 font-monospace">{{ bus.placa }}</dd>
+                    
+                    <dt class="col-sm-4">Modelo</dt>
+                    <dd class="col-sm-8">{{ bus.modelo }}</dd>
+                    
+                    <dt class="col-sm-4">Filas</dt>
+                    <dd class="col-sm-8">{{ bus.filas }}</dd>
+                    
+                    <dt class="col-sm-4">Columnas</dt>
+                    <dd class="col-sm-8">{{ bus.columnas }}</dd>
+                    
+                    <dt class="col-sm-4">Total Asientos</dt>
+                    <dd class="col-sm-8 fw-bold">{{ bus.total_asientos }}</dd>
+                    
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">
+                        {% if bus.activo %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-4">Salidas Programadas</dt>
+                    <dd class="col-sm-8">{{ bus.salidas_programadas }}</dd>
+                    
+                    <dt class="col-sm-4">Total Salidas</dt>
+                    <dd class="col-sm-8">{{ bus.salidas_count }}</dd>
+                </dl>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">Leyenda</div>
+            <div class="card-body">
+                <div class="d-flex gap-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-1">
+                        <div class="asiento-btn libre" style="width: 32px; height: 32px; font-size: 0.8rem;">1</div>
+                        <span class="small">Libre</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <div class="asiento-btn ocupado" style="width: 32px; height: 32px; font-size: 0.8rem;">1</div>
+                        <span class="small">Ocupado (en salidas programadas)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.asiento-btn {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-weight: 600;
+    background: #fff;
+    transition: all 0.2s;
+}
+.asiento-btn.libre {
+    border-color: #198754;
+    color: #198754;
+    background: #f0fdf4;
+}
+.asiento-btn.ocupado {
+    border-color: #6c757d;
+    color: #6c757d;
+    background: #f8f9fa;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'flota/base_flota.html' %}
+
+{% block page_title %}Dashboard de Flota{% endblock %}
+
+{% block flota_content %}
+<!-- KPIs principales -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-primary shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title mb-1">Agencias Activas</h6>
+                        <h2 class="mb-0">{{ total_agencias }}</h2>
+                    </div>
+                    <i class="bi bi-building fs-2 opacity-50"></i>
+                </div>
+                <a href="{% url 'flota:lista_agencias' %}" class="text-white small text-decoration-none mt-2 d-inline-block">Gestionar &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-success shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title mb-1">Rutas Activas</h6>
+                        <h2 class="mb-0">{{ total_rutas }}</h2>
+                    </div>
+                    <i class="bi bi-signpost-split fs-2 opacity-50"></i>
+                </div>
+                <a href="{% url 'flota:lista_rutas' %}" class="text-white small text-decoration-none mt-2 d-inline-block">Gestionar &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title mb-1">Buses Activos</h6>
+                        <h2 class="mb-0">{{ total_buses }}</h2>
+                    </div>
+                    <i class="bi bi-bus-front fs-2 opacity-50"></i>
+                </div>
+                <a href="{% url 'flota:lista_buses' %}" class="text-dark small text-decoration-none mt-2 d-inline-block">Gestionar &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-info shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="card-title mb-1">Conductores Activos</h6>
+                        <h2 class="mb-0">{{ total_conductores }}</h2>
+                    </div>
+                    <i class="bi bi-person-badge fs-2 opacity-50"></i>
+                </div>
+                <a href="{% url 'flota:lista_conductores' %}" class="text-dark small text-decoration-none mt-2 d-inline-block">Gestionar &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Salidas -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-event"></i> Salidas</span>
+                <a href="{% url 'flota:lista_salidas' %}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="fs-3 fw-bold text-primary">{{ salidas_hoy }}</div>
+                            <div class="small text-muted">Hoy</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="fs-3 fw-bold text-success">{{ salidas_semana }}</div>
+                            <div class="small text-muted">Últimos 7 días</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="fs-3 fw-bold text-info">{{ salidas_mes }}</div>
+                            <div class="small text-muted">Últimos 30 días</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="fs-3 fw-bold text-warning">{{ buses_con_salidas_hoy }}</div>
+                            <div class="small text-muted">Buses en ruta hoy</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center justify-content-between border rounded p-3">
+                            <div>
+                                <div class="fw-bold text-primary fs-4">{{ salidas_programadas }}</div>
+                                <div class="small text-muted">Salidas programadas</div>
+                            </div>
+                            <i class="bi bi-clock-history fs-2 text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center justify-content-between border rounded p-3">
+                            <div>
+                                <div class="fw-bold text-info fs-4">{{ salidas_en_curso }}</div>
+                                <div class="small text-muted">Salidas en curso</div>
+                            </div>
+                            <i class="bi bi-truck fs-2 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-lightning"></i> Acciones Rápidas</div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'flota:crear_salida' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                    <i class="bi bi-plus-circle text-primary"></i> Programar nueva salida
+                </a>
+                <a href="{% url 'flota:crear_bus' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                    <i class="bi bi-bus-front text-warning"></i> Registrar nuevo bus
+                </a>
+                <a href="{% url 'flota:crear_ruta' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                    <i class="bi bi-signpost text-success"></i> Crear nueva ruta
+                </a>
+                <a href="{% url 'flota:crear_conductor' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                    <i class="bi bi-person-plus text-info"></i> Registrar conductor
+                </a>
+                <a href="{% url 'flota:crear_agencia' %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                    <i class="bi bi-building-add text-primary"></i> Registrar agencia
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

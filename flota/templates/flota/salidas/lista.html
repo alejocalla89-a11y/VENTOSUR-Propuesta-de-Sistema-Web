@@ -1,0 +1,162 @@
+{% extends 'flota/base_flota.html' %}
+
+{% block page_title %}Salidas Programadas{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'flota:crear_salida' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Nueva Salida
+</a>
+{% endblock %}
+
+{% block flota_content %}
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Ruta, bus, conductor...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    {% for value, label in estados %}
+                    <option value="{{ value }}" {% if estado == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Ruta</label>
+                <select name="ruta" class="form-select">
+                    <option value="">Todas</option>
+                    {% for r in rutas %}
+                    <option value="{{ r.id }}" {% if ruta_id == r.id|stringformat:"s" %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Bus</label>
+                <select name="bus" class="form-select">
+                    <option value="">Todos</option>
+                    {% for b in buses %}
+                    <option value="{{ b.id }}" {% if bus_id == b.id|stringformat:"s" %}selected{% endif %}>{{ b.placa }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Rango de fechas</label>
+                <div class="input-group">
+                    <input type="date" name="fecha_desde" class="form-control" value="{{ fecha_desde }}">
+                    <span class="input-group-text">a</span>
+                    <input type="date" name="fecha_hasta" class="form-control" value="{{ fecha_hasta }}">
+                </div>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+                {% if query or estado or ruta_id or bus_id or fecha_desde or fecha_hasta %}
+                <a href="{% url 'flota:lista_salidas' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha/Hora</th>
+                        <th>Ruta</th>
+                        <th>Bus</th>
+                        <th>Conductor</th>
+                        <th>Ocupación</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for salida in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ salida.fecha_hora_salida|date:"d/m/Y" }}</div>
+                            <small class="text-muted">{{ salida.fecha_hora_salida|date:"H:i" }}</small>
+                        </td>
+                        <td class="fw-bold">{{ salida.ruta }}</td>
+                        <td>
+                            <span class="font-monospace">{{ salida.bus.placa }}</span>
+                            <br><small class="text-muted">{{ salida.bus.modelo }}</small>
+                        </td>
+                        <td>{{ salida.conductor.nombres }}</td>
+                        <td>
+                            <span class="badge bg-success">{{ salida.pasajes_vendidos }} vendidos</span>
+                            <span class="badge bg-warning text-dark">{{ salida.pasajes_reservados }} reserv.</span>
+                        </td>
+                        <td>
+                            {% if salida.estado == 'PROGRAMADA' %}
+                                <span class="badge bg-primary">Programada</span>
+                            {% elif salida.estado == 'EN_CURSO' %}
+                                <span class="badge bg-info">En curso</span>
+                            {% elif salida.estado == 'FINALIZADA' %}
+                                <span class="badge bg-success">Finalizada</span>
+                            {% else %}
+                                <span class="badge bg-danger">Cancelada</span>
+                            {% endif %}
+                            {% if not salida.activo %}<span class="badge bg-secondary">Inactiva</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'pasajes:croquis_salida' salida.id %}"
+                                   class="btn btn-outline-success" title="Vender pasajes">
+                                    <i class="bi bi-ticket-perforated"></i>
+                                </a>
+                                <a href="{% url 'pasajes:manifiesto' salida.id %}"
+                                   class="btn btn-outline-info" title="Manifiesto">
+                                    <i class="bi bi-file-text"></i>
+                                </a>
+                                {% if salida.estado == 'PROGRAMADA' %}
+                                <a href="{% url 'flota:editar_salida' salida.id %}"
+                                   class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                                {% if salida.estado == 'PROGRAMADA' or salida.estado == 'EN_CURSO' %}
+                                <a href="{% url 'flota:cancelar_salida' salida.id %}"
+                                   class="btn btn-outline-danger" title="Cancelar">
+                                    <i class="bi bi-x-circle"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No hay salidas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if page_obj.has_other_pages %}
+        <nav class="px-3 py-2">
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page=1&q={{ query }}&estado={{ estado }}&ruta={{ ruta_id }}&bus={{ bus_id }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}">&laquo;</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&estado={{ estado }}&ruta={{ ruta_id }}&bus={{ bus_id }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}">Ant</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&estado={{ estado }}&ruta={{ ruta_id }}&bus={{ bus_id }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}">Sig</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&q={{ query }}&estado={{ estado }}&ruta={{ ruta_id }}&bus={{ bus_id }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4 text-muted">No hay salidas registradas.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

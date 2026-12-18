@@ -1,0 +1,91 @@
+{% extends 'flota/base_flota.html' %}
+
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'flota:lista_buses' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% endblock %}
+
+{% block flota_content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">{{ titulo }}</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.placa.id_for_label }}" class="form-label">{{ form.placa.label }}</label>
+                    {{ form.placa }}
+                    {% if form.placa.errors %}
+                    <div class="text-danger small">{{ form.placa.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="{{ form.modelo.id_for_label }}" class="form-label">{{ form.modelo.label }}</label>
+                    {{ form.modelo }}
+                    {% if form.modelo.errors %}
+                    <div class="text-danger small">{{ form.modelo.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="{{ form.filas.id_for_label }}" class="form-label">{{ form.filas.label }}</label>
+                    {{ form.filas }}
+                    {% if form.filas.errors %}
+                    <div class="text-danger small">{{ form.filas.errors }}</div>
+                    {% endif %}
+                    {% if bus and bus.salidas_count %}
+                    <div class="form-text text-warning">No editable: el bus tiene {{ bus.salidas_count }} salida(s)</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="{{ form.columnas.id_for_label }}" class="form-label">{{ form.columnas.label }}</label>
+                    {{ form.columnas }}
+                    {% if form.columnas.errors %}
+                    <div class="text-danger small">{{ form.columnas.errors }}</div>
+                    {% endif %}
+                    {% if bus and bus.salidas_count %}
+                    <div class="form-text text-warning">No editable: el bus tiene {{ bus.salidas_count }} salida(s)</div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="form-check form-switch mt-4">
+                        {{ form.activo }}
+                        <label class="form-check-label" for="{{ form.activo.id_for_label }}">{{ form.activo.label }}</label>
+                    </div>
+                    {% if form.activo.errors %}
+                    <div class="text-danger small">{{ form.activo.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if bus %}
+            <div class="alert alert-info mt-3">
+                <i class="bi bi-info-circle"></i>
+                <strong>Total de asientos:</strong> {{ bus.total_asientos }} 
+                ({{ bus.filas }} filas × {{ bus.columnas }} columnas)
+            </div>
+            {% endif %}
+            
+            <hr class="my-4">
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ accion }}
+                </button>
+                <a href="{% url 'flota:lista_buses' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

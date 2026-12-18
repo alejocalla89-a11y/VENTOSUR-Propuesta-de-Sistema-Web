@@ -1,5 +1,6 @@
-from django.db import models
 from django.core.exceptions import ValidationError
+from django.db import models
+
 
 class Agencia(models.Model):
     nombre = models.CharField(max_length=100)
@@ -9,7 +10,7 @@ class Agencia(models.Model):
     activo = models.BooleanField(default=True)
 
     def __str__(self):
-        return f"{self.nombre} ({self.ciudad})"
+        return f'{self.nombre} ({self.ciudad})'
 
 
 class Ruta(models.Model):
@@ -22,16 +23,14 @@ class Ruta(models.Model):
     activo = models.BooleanField(default=True)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=['origen', 'destino'], name='unique_ruta_origen_destino')
-        ]
+        constraints = [models.UniqueConstraint(fields=['origen', 'destino'], name='unique_ruta_origen_destino')]
 
     def clean(self):
         if self.origen_id == self.destino_id:
-            raise ValidationError("La agencia de origen y destino no pueden ser la misma.")
+            raise ValidationError('La agencia de origen y destino no pueden ser la misma.')
 
     def __str__(self):
-        return f"{self.origen.ciudad} → {self.destino.ciudad}"
+        return f'{self.origen.ciudad} → {self.destino.ciudad}'
 
 
 class Bus(models.Model):
@@ -59,7 +58,7 @@ class Bus(models.Model):
             Asiento.objects.bulk_create(asientos)
 
     def __str__(self):
-        return f"{self.placa} - {self.modelo} ({self.total_asientos} asientos)"
+        return f'{self.placa} - {self.modelo} ({self.total_asientos} asientos)'
 
 
 class Asiento(models.Model):
@@ -70,12 +69,10 @@ class Asiento(models.Model):
 
     class Meta:
         ordering = ['numero']
-        constraints = [
-            models.UniqueConstraint(fields=['bus', 'numero'], name='unique_asiento_por_bus')
-        ]
+        constraints = [models.UniqueConstraint(fields=['bus', 'numero'], name='unique_asiento_por_bus')]
 
     def __str__(self):
-        return f"Bus {self.bus.placa} - Asiento {self.numero}"
+        return f'Bus {self.bus.placa} - Asiento {self.numero}'
 
 
 class Conductor(models.Model):
@@ -86,7 +83,7 @@ class Conductor(models.Model):
     activo = models.BooleanField(default=True)
 
     def __str__(self):
-        return f"{self.nombres} (Lic: {self.licencia})"
+        return f'{self.nombres} (Lic: {self.licencia})'
 
 
 class Salida(models.Model):

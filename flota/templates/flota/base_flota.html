@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Flota - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>{% block page_title %}Gestión de Flota{% endblock %}</h3>
+    <div>
+        {% block page_actions %}{% endblock %}
+    </div>
+</div>
+
+{% block flota_content %}{% endblock %}
+{% endblock %}
