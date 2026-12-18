@@ -1,64 +1,141 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Transporte Interprovincial Juliaca{% endblock %}</title>
+    <meta name="description" content="VentoSur - Sistema de gestión de venta de pasajes y encomiendas interprovinciales">
+    <title>{% block title %}VentoSur - Transporte Interprovincial{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">🚌 TransJuliaca</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
+                <i class="bi bi-bus-front-fill"></i> VentoSur
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav"
+                    aria-controls="menuNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="menuNav">
                 <ul class="navbar-nav me-auto">
                     {% if user.is_authenticated %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Inicio</a></li>
-        {% if user.rol in 'ADMIN,JEFE,BOLETERO' or user.is_superuser %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'pasajes:salidas' %}">Venta de Pasajes</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'pasajes:lista_pasajes' %}">Boletos</a></li>
-            {% endif %}
-            {% if user.rol in 'ADMIN,JEFE,ENCOMIENDAS' or user.is_superuser %}
-                 <li class="nav-item"><a class="nav-link" href="{% url 'encomiendas:lista' %}">Encomiendas</a></li>
-            {% endif %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'finanzas:cierre_caja' %}">Cierre de Caja</a></li>
-            {% if user.rol in 'ADMIN,JEFE' or user.is_superuser %}
-                <li class="nav-item"><a class="nav-link" href="{% url 'finanzas:reportes' %}">Reportes</a></li>
-                <li class="nav-item"><a class="nav-link" href="/admin/">Administración</a></li>
-            {% endif %}
-        {% endif %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'seguimiento_publico' %}">Rastrear Encomienda</a></li>
-                </ul>
-                <ul class="navbar-nav">
-                    {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <span class="navbar-text text-light me-3">
-                                {{ user.username }} <span class="badge bg-info text-dark">{{ user.get_rol_display }}</span>
-                            </span>
+                            <a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Inicio</a>
+                        </li>
+
+                        {% if PUEDE_PASAJES %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-ticket-perforated"></i> Pasajes
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'pasajes:salidas' %}">Venta de Pasajes</a></li>
+                                <li><a class="dropdown-item" href="{% url 'pasajes:lista_pasajes' %}">Boletos</a></li>
+                                <li><a class="dropdown-item" href="{% url 'pasajes:abordaje_salidas' %}"><i class="bi bi-qr-code"></i> Verificar / Abordaje</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        {% if PUEDE_ENCOMIENDAS %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'encomiendas:lista' %}"><i class="bi bi-box-seam"></i> Encomiendas</a>
+                        </li>
+                        {% endif %}
+
+                        {% if PUEDE_GESTION %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-buildings"></i> Flota
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'flota:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard de Flota</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'flota:lista_agencias' %}">Agencias</a></li>
+                                <li><a class="dropdown-item" href="{% url 'flota:lista_rutas' %}">Rutas</a></li>
+                                <li><a class="dropdown-item" href="{% url 'flota:lista_buses' %}">Buses</a></li>
+                                <li><a class="dropdown-item" href="{% url 'flota:lista_conductores' %}">Conductores</a></li>
+                                <li><a class="dropdown-item" href="{% url 'flota:lista_salidas' %}">Salidas</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'finanzas:cierre_caja' %}"><i class="bi bi-cash-stack"></i> Cierre de Caja</a>
+                        </li>
+
+                        {% if PUEDE_GESTION %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'finanzas:reportes' %}"><i class="bi bi-bar-chart-line"></i> Reportes</a>
                         </li>
                         <li class="nav-item">
-                            <form method="post" action="{% url 'logout' %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
-                            </form>
+                            <a class="nav-link" href="{% url 'usuarios:lista_usuarios' %}"><i class="bi bi-people"></i> Usuarios</a>
+                        </li>
+                        {% if ES_ADMIN %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'auditoria:lista' %}"><i class="bi bi-shield-check"></i> Auditoría</a>
+                        </li>
+                        {% endif %}
+                        {% endif %}
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav align-items-lg-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i> {{ user.username }}
+                                <span class="badge bg-info text-dark ms-1">{{ user.get_rol_display }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <span class="dropdown-item-text small text-muted">
+                                        {% if user.agencia %}{{ user.agencia }}{% else %}Acceso global{% endif %}
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'venta_online:inicio' %}" target="_blank" rel="noopener">
+                                        <i class="bi bi-globe2"></i> Ver sitio público
+                                    </a>
+                                </li>
+                                <li><a class="dropdown-item" href="{% url 'usuarios:perfil' %}"><i class="bi bi-person"></i> Mi Perfil</a></li>
+                                <li><a class="dropdown-item" href="{% url 'usuarios:cambiar_password' %}"><i class="bi bi-key"></i> Cambiar Contraseña</a></li>
+                                {% if user.is_staff %}
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Administración</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right"></i> Salir
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
                         </li>
                     {% else %}
-                        <li class="nav-item"><a class="btn btn-primary btn-sm" href="{% url 'login' %}">Iniciar Sesión</a></li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm" href="{% url 'login' %}">
+                                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                            </a>
+                        </li>
                     {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
 
-    <main class="container my-4">
+    <main class="container my-4 flex-grow-1">
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
                     {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                 </div>
             {% endfor %}
         {% endif %}
@@ -66,6 +143,24 @@
         {% block content %}{% endblock %}
     </main>
 
+    <footer class="bg-dark text-white-50 py-3 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center small">
+            <span>&copy; {% now "Y" %} VentoSur &mdash; Transporte Interprovincial</span>
+            <span>v{{ APP_VERSION|default:"1.0.0" }} &middot; Entorno: {{ APP_ENVIRONMENT|default:"dev" }}</span>
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-cerrar alertas después de 6 segundos
+        document.querySelectorAll('.alert-dismissible').forEach(function (el) {
+            setTimeout(function () {
+                if (window.bootstrap && bootstrap.Alert) {
+                    bootstrap.Alert.getOrCreateInstance(el).close();
+                }
+            }, 6000);
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
