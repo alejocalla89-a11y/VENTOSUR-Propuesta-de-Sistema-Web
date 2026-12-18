@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Auditoría - VentoSur{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="mb-0"><i class="bi bi-shield-check"></i> Auditoría de Acciones</h3>
+        <p class="text-muted small mb-0">
+            Registro de quién hizo qué y cuándo en el sistema.
+            {% if total_registros %}{{ total_registros }} registro{{ total_registros|pluralize }} encontrado{{ total_registros|pluralize }}.{% endif %}
+        </p>
+    </div>
+    <a href="?{{ querystring }}export=csv" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-arrow-down"></i> Exportar CSV
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="id_q">Buscar</label>
+                <input type="text" id="id_q" name="q" class="form-control" value="{{ filtros.q }}"
+                       placeholder="Usuario, descripción, entidad o ID...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="id_usuario">Usuario</label>
+                <select id="id_usuario" name="usuario" class="form-select">
+                    <option value="">Todos</option>
+                    {% for u in usuarios %}
+                    <option value="{{ u }}" {% if filtros.usuario == u %}selected{% endif %}>{{ u }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="id_accion">Acción</label>
+                <select id="id_accion" name="accion" class="form-select">
+                    <option value="">Todas</option>
+                    {% for value, label in acciones %}
+                    <option value="{{ value }}" {% if filtros.accion == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="id_entidad">Entidad</label>
+                <select id="id_entidad" name="entidad" class="form-select">
+                    <option value="">Todas</option>
+                    {% for e in entidades %}
+                    <option value="{{ e }}" {% if filtros.entidad == e %}selected{% endif %}>{{ e }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="id_desde">Desde</label>
+                <input type="date" id="id_desde" name="desde" class="form-control" value="{{ filtros.desde }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="id_hasta">Hasta</label>
+                <input type="date" id="id_hasta" name="hasta" class="form-control" value="{{ filtros.hasta }}">
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filtrar</button>
+                {% if filtros.q or filtros.usuario or filtros.accion or filtros.entidad or filtros.desde or filtros.hasta %}
+                <a href="{% url 'auditoria:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Entidad</th>
+                        <th>Descripción</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in page_obj %}
+                    <tr>
+                        <td class="text-nowrap small">
+                            {{ log.fecha|date:"d/m/Y" }}<br>
+                            <span class="text-muted">{{ log.fecha|date:"H:i:s" }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-semibold">{{ log.usuario_username|default:"Anónimo" }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ log.accion_badge }}">
+                                <i class="bi bi-{{ log.accion_icono }}"></i> {{ log.get_accion_display }}
+                            </span>
+                        </td>
+                        <td class="small">
+                            {% if log.entidad %}{{ log.entidad }}{% else %}<span class="text-muted">-</span>{% endif %}
+                            {% if log.entidad_id %}<span class="text-muted">#{{ log.entidad_id }}</span>{% endif %}
+                        </td>
+                        <td class="small">
+                            {{ log.descripcion }}
+                            {% if log.datos %}
+                            <details class="mt-1">
+                                <summary class="text-muted" style="cursor: pointer;">Ver datos</summary>
+                                <pre class="small bg-light p-2 rounded mb-0 mt-1">{{ log.datos_json }}</pre>
+                            </details>
+                            {% endif %}
+                        </td>
+                        <td class="font-monospace small text-muted">{{ log.ip|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No hay registros de auditoría que coincidan con los filtros.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="px-3 py-2">
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{{ querystring }}page=1">&laquo;</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?{{ querystring }}page={{ page_obj.previous_page_number }}">Ant</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{{ querystring }}page={{ page_obj.next_page_number }}">Sig</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?{{ querystring }}page={{ page_obj.paginator.num_pages }}">&raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4 text-muted">No hay registros de auditoría.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
