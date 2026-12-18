@@ -1,0 +1,44 @@
+# =============================================================================
+# RUFF - Configuración de linter y formateador
+# =============================================================================
+target-version = "py311"
+line-length = 120
+indent-width = 4
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "__pycache__",
+    "migrations",
+    "staticfiles",
+    "media",
+    "logs",
+    "node_modules",
+]
+
+[lint]
+# Reglas recomendadas (E/F: errores y pyflakes, I: imports, B: bugbear, UP: pyupgrade)
+select = ["E", "F", "I", "B", "UP", "C4"]
+ignore = [
+    "E501",   # Longitud de línea (la maneja el formateador / revisión manual)
+    "B008",   # Llamadas a funciones en defaults (común en Django)
+    "UP008",  # super() con args (compatible con Django)
+    "E402",   # Imports no al inicio (necesario en settings/conftest)
+    "F403",   # star imports (intencional en settings)
+    "F405",   # nombres de star imports (intencional en settings)
+    "B904",   # raise without from en views
+]
+
+[lint.per-file-ignores]
+"config/settings/*" = ["F403", "F405", "E402", "B"]
+"seed.py" = ["F403", "F405", "E402"]
+"tests/*" = ["E402", "B011"]
+
+[lint.isort]
+known-first-party = ["config", "usuarios", "flota", "pasajes", "encomiendas", "finanzas", "auditoria"]
+
+[format]
+quote-style = "single"
+indent-style = "space"
+line-ending = "lf"

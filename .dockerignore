@@ -1,0 +1,42 @@
+# =============================================================================
+# .dockerignore - Evita enviar archivos innecesarios al contexto de build
+# =============================================================================
+.git/
+.gitignore
+.github/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+.env
+.env.*
+!.env.example
+logs/
+*.log
+media/
+staticfiles/
+docs/
+tests/
+docker/backups/
+docker/letsencrypt/
+docker/certbot-webroot/
+docker/ssl/
+*.md
+!README.md
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

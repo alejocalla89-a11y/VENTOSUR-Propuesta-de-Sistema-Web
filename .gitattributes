@@ -1,0 +1,35 @@
+# =============================================================================
+# .gitattributes - Normaliza finales de línea entre Windows/Linux/macOS
+# =============================================================================
+# Los scripts de shell, Dockerfile, configs de nginx y Makefile DEBEN usar LF
+# aunque se clonen en Windows (si no, fallan dentro de contenedores Linux).
+* text=auto eol=lf
+
+*.sh text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+docker/** text eol=lf
+*.conf text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

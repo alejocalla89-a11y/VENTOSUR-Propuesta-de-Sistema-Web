@@ -1,0 +1,25 @@
+# =============================================================================
+# DEPENDENCIAS SOLO PARA DESARROLLO Y TESTS
+# Instalar: pip install -r requirements-dev.txt
+# =============================================================================
+
+-r requirements.txt
+
+# --- Testing ---
+pytest==8.2.2
+pytest-django==4.8.0
+pytest-env==1.1.3            # Variables de entorno para pytest (DJANGO_ENV=testing)
+pytest-cov==5.0.0
+pytest-mock==3.14.0
+pytest-xdist==3.5.0          # Tests en paralelo (pytest -n auto)
+pytest-html==4.1.1           # Reportes HTML
+freezegun==1.5.1             # Mock de tiempo
+coverage==7.6.1
+
+# --- Calidad de Código ---
+ruff==0.5.7                  # Linter/formatter (reemplaza flake8 + black + isort)
+pre-commit==3.8.0            # Git hooks
+
+# --- Herramientas de Desarrollo (opcionales, se activan por variable de entorno) ---
+django-debug-toolbar==4.4.6  # Activar con DEBUG_TOOLBAR=True
+django-extensions==3.2.3     # Activar con DJANGO_EXTENSIONS=True

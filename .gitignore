@@ -1,17 +1,85 @@
-# Entorno virtual y caché de Python
-venv/
+# =============================================================================
+# Python
+# =============================================================================
 __pycache__/
 *.py[cod]
-*.pyo
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
 
-# Base de datos local (se recrea con migrate + seed.py)
+# =============================================================================
+# Entornos virtuales
+# =============================================================================
+venv/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# =============================================================================
+# Django
+# =============================================================================
 db.sqlite3
+db.sqlite3-journal
+*.log
+logs/*.log
+logs/*.log.*
+/staticfiles/
+/media/
+/emails/
 
-# Configuración local de editores y sistema
+# =============================================================================
+# Variables de entorno / Secretos (NUNCA subir al repo)
+# =============================================================================
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.pem
+*.key
+*.crt
+docker/letsencrypt/*
+!docker/letsencrypt/.gitkeep
+docker/certbot-webroot/*
+!docker/certbot-webroot/.gitkeep
+docker/backups/*
+!docker/backups/.gitkeep
+
+# =============================================================================
+# Testing / Cobertura
+# =============================================================================
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+*.cover
+.hypothesis/
+
+# =============================================================================
+# Herramientas / Editores / SO
+# =============================================================================
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+.ipynb_checkpoints/
 .vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
 
-# Opcional: ignora documentos sueltos en la raíz si no quieres subirlos
+# =============================================================================
+# Otros
+# =============================================================================
 *.pdf
+!docs/poster/poster_ventosur.pdf
 *.docx
+!docs/**/*.md
