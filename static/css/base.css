@@ -3,8 +3,8 @@
    ========================================================================== */
 
 :root {
-    --tj-primary: #0d6efd;
-    --tj-dark: #212529;
+    --vs-primary: #0d6efd;
+    --vs-dark: #212529;
 }
 
 body {
@@ -61,7 +61,7 @@ body {
 /* Inputs */
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--tj-primary);
+    border-color: var(--vs-primary);
     box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
 }
 
